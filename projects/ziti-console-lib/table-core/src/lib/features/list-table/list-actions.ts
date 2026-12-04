@@ -128,6 +128,7 @@ export function hoverActionsCell<T>(config: HoverActionsCellConfig<T>): Pick<Lis
     return {
         cell: HoverActionsCellComponent,
         cellInputs: (ctx: ListCellContext<T>) => ({
+            row: ctx.row,
             text: config.text(ctx.row),
             href: config.href?.(ctx.row) ?? '',
             statusHtml: config.statusHtml?.(ctx.row) ?? '',
