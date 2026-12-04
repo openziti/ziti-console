@@ -37,6 +37,7 @@
 }
 
 .cell-name-prefix-icon {
+  // default tone; a page can override per icon via the prefix result's iconColor
   color: var(--lt-warning, #f5a93d);
   font-size: 1rem;
 }

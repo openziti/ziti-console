@@ -20,7 +20,7 @@
             }
             @if (namePrefix) {
                 <div class="cell-name-prefix-wrap" [matTooltip]="namePrefix.tooltip" [matTooltipShowDelay]="0">
-                    <span class="cell-name-prefix-icon" [ngClass]="namePrefix.iconClass"></span>
+                    <span class="cell-name-prefix-icon" [ngClass]="namePrefix.iconClass" [style.color]="namePrefix.iconColor || null"></span>
                 </div>
             }
             <strong>{{cellText}}</strong>

@@ -16,6 +16,7 @@
 
 import {Component, HostBinding, Input} from '@angular/core';
 import {CommonModule} from '@angular/common';
+import {MatTooltipModule} from '@angular/material/tooltip';
 import {DomSanitizer, SafeHtml} from '@angular/platform-browser';
 
 /**
@@ -61,7 +62,7 @@ export interface ListActionButton extends ListActionButtonSpec {
 @Component({
     selector: 'lib-hover-actions-cell',
     standalone: true,
-    imports: [CommonModule],
+    imports: [CommonModule, MatTooltipModule],
     templateUrl: './hover-actions-cell.component.html',
     styleUrls: ['./hover-actions-cell.component.scss'],
 })
@@ -85,10 +86,26 @@ export class HoverActionsCellComponent {
     @Input() run: (action: string) => void = () => undefined;
     /** Keeps the icons' space after the text at all times, for a value whose end must never be covered. */
     @HostBinding('class.lt-hover--reserve') @Input() reserve = false;
+    /** The row this cell draws, so a `cellConfig.getNamePrefix` can read the row's state. */
+    @Input() row: any;
+    /** Optional per-cell config from the column's `cellInputs`. Its `getNamePrefix(row)` returns
+     *  `{ show, iconClass, tooltip, iconColor? }`, matching `lib-name-cell` so a page can feed either cell alike. */
+    @Input() cellConfig: any = {};
 
     private sanitizerCache = new Map<string, SafeHtml>();
 
     constructor(private sanitizer: DomSanitizer) {}
+
+    /** A status or callout icon to draw before the text when `getNamePrefix(row)` returns `show: true`.
+     *  Mirrors `lib-name-cell`'s `namePrefix`. */
+    get namePrefix(): {iconClass?: string; tooltip?: string; iconColor?: string} | null {
+        const fn = this.cellConfig?.getNamePrefix;
+        if (typeof fn !== 'function') {
+            return null;
+        }
+        const result = fn(this.row);
+        return result?.show ? result : null;
+    }
 
     /** Trust developer-authored markup (`html`, a button's `iconSvg`), memoized so the same string yields the
      *  same SafeHtml and the binding does not re-render every change-detection cycle. */
