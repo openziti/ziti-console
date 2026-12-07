@@ -49,7 +49,7 @@ export class IdentityFormV2Component extends IdentityFormComponent {
 
   private async fetchAssociated(type: string, page: number, size: number, search: string) {
     const filters: any[] = search
-      ? [{columnId: 'name', value: search, label: search, filterName: 'Name', type: 'TEXTINPUT', verb: 'icontains'}]
+      ? [{columnId: 'name', value: search.replace(/["\\]/g, '\\$&'), label: search, filterName: 'Name', type: 'TEXTINPUT', verb: 'icontains'}]
       : [];
     const paging = {...this.zitiService.DEFAULT_PAGING, page, total: size, noSearch: filters.length === 0};
     const result: any = await this.zitiService.getSubdata('identities', this.formData.id, type, paging, undefined, filters);
