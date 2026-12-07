@@ -330,7 +330,7 @@
         }
       </ng-template>
 
-      <table class="lt-table">
+      <table class="lt-table" [style.min-width.px]="tableMinWidth()">
         <colgroup>
           @if (!options.noSelect) { <col class="lt-col-select" /> }
           @for (col of visibleColumns; track trackCol($index, col)) {

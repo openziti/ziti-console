@@ -125,6 +125,7 @@ export class ConfigTypesPageService extends ListPageServiceClass {
                 key: 'name',
                 field: 'name',
                 label: 'Name',
+                minWidth: 160,
                 filterType: 'TEXTINPUT',
                 ...hoverActionsCell({
                     menuItems: this.menuItems,
@@ -143,6 +144,7 @@ export class ConfigTypesPageService extends ListPageServiceClass {
                 key: 'createdAt',
                 field: 'createdAt',
                 label: 'Created At',
+                minWidth: Math.min(160, this.remToPx(10)),
                 valueFormatter: this.createdAtFormatter,
                 filterType: 'DATETIME',
                 filterPlaceholder: 'Any time',

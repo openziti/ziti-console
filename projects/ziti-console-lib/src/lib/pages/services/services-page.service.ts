@@ -244,6 +244,7 @@ export class ServicesPageService extends ListPageServiceClass {
                 key: 'name',
                 field: 'name',
                 label: 'Name',
+                minWidth: 160,
                 filterType: 'TEXTINPUT',
                 ...hoverActionsCell({
                     menuItems: this.menuItems,
@@ -264,6 +265,7 @@ export class ServicesPageService extends ListPageServiceClass {
                 key: 'roleAttributes',
                 field: 'roleAttributes',
                 label: 'Roles',
+                minWidth: 140,
                 filterType: 'ATTRIBUTE',
                 headerParams: serviceRolesHeaderComponentParams,
                 cell: AttributeCellComponent,
@@ -281,6 +283,7 @@ export class ServicesPageService extends ListPageServiceClass {
                 key: 'createdAt',
                 field: 'createdAt',
                 label: 'Created At',
+                minWidth: 160,
                 valueFormatter: this.createdAtFormatter,
                 filterType: 'DATETIME',
                 filterPlaceholder: 'Any time',

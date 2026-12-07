@@ -218,10 +218,11 @@ export class TerminatorsPageService extends ListPageServiceClass {
             }
             this.openEditForm(ctx.row?.id);
         };
-        const nameColumn = (key: string, field: string, label: string, sortable: boolean, filterField?: string): ListColumn => ({
+        const nameColumn = (key: string, field: string, label: string, sortable: boolean, minWidth: number, filterField?: string): ListColumn => ({
             key,
             field,
             label,
+            minWidth,
             filterType: 'TEXTINPUT',
             ...(filterField ? {filterField} : {}),
             ...hoverActionsCell({
@@ -238,15 +239,16 @@ export class TerminatorsPageService extends ListPageServiceClass {
             ...(sortable ? {onSort: this.sort.bind(this)} : {}),
         });
         const tableColumns: ListColumn[] = [
-            nameColumn('address', 'address', 'Address', true),
-            nameColumn('router.name', 'router.name', 'Router Name', false),
-            nameColumn('router', 'router.id', 'Router ID', true),
-            nameColumn('service.name', 'service.name', 'Service Name', false),
-            nameColumn('service', 'service.id', 'Service ID', true),
+            nameColumn('address', 'address', 'Address', true, 160),
+            nameColumn('router.name', 'router.name', 'Router Name', false, 160),
+            nameColumn('router', 'router.id', 'Router ID', true, 140),
+            nameColumn('service.name', 'service.name', 'Service Name', false, 160),
+            nameColumn('service', 'service.id', 'Service ID', true, 140),
             {
                 key: 'createdAt',
                 field: 'createdAt',
                 label: 'Created At',
+                minWidth: 160,
                 valueFormatter: this.createdAtFormatter,
                 filterType: 'DATETIME',
                 filterPlaceholder: 'Any time',
