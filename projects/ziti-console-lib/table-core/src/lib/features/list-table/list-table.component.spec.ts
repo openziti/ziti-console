@@ -678,4 +678,68 @@ describe('ListTableComponent', () => {
             expect((component as any).resizing).toBeUndefined();
         });
     });
+
+    describe('table min width', () => {
+        const D = () => component.DEFAULT_MIN_WIDTH;
+        const G = () => component.GUTTER_COL_PX;
+
+        it('floors each flexible column and adds the select and menu gutters', () => {
+            init({columns: cols()});
+            expect(component.tableMinWidth()).toBe(3 * D() + 2 * G());
+        });
+
+        it('uses a fixed column width in place of the floor', () => {
+            const c = cols();
+            c[0].width = 200;
+            init({columns: c});
+            expect(component.tableMinWidth()).toBe(200 + 2 * D() + 2 * G());
+        });
+
+        it('uses a column minWidth in place of the default floor', () => {
+            const c = cols();
+            c[0].minWidth = 160;
+            init({columns: c});
+            expect(component.tableMinWidth()).toBe(160 + 2 * D() + 2 * G());
+        });
+
+        it('drops the select gutter when the select column is off', () => {
+            init({columns: cols(), options: {noSelect: true}});
+            expect(component.tableMinWidth()).toBe(3 * D() + G());
+        });
+
+        it('counts no gutters when both select and menu are off', () => {
+            init({columns: cols(), options: {noSelect: true, noMenu: true}});
+            expect(component.tableMinWidth()).toBe(3 * D());
+        });
+
+        it('leaves a hidden column out of the total', () => {
+            const c = cols();
+            c[1].hidden = true;
+            init({columns: c});
+            expect(component.tableMinWidth()).toBe(2 * D() + 2 * G());
+        });
+    });
+
+    describe('grid template floors', () => {
+        const flex = () => `minmax(${component.DEFAULT_MIN_WIDTH}px, 1fr)`;
+
+        it('floors a flexible column with minmax instead of letting it reach zero', () => {
+            init({columns: cols()});
+            expect(component.gridTemplate(0)).toBe([flex(), flex(), flex()].join(' '));
+        });
+
+        it('uses a column minWidth as the flexible floor', () => {
+            const c = cols();
+            c[1].minWidth = 150;
+            init({columns: c});
+            expect(component.gridTemplate(0)).toBe([flex(), 'minmax(150px, 1fr)', flex()].join(' '));
+        });
+
+        it('keeps a fixed-width column as a px track, not a floor', () => {
+            const c = cols();
+            c[0].width = 120;
+            init({columns: c});
+            expect(component.gridTemplate(0)).toBe(['120px', flex(), flex()].join(' '));
+        });
+    });
 });

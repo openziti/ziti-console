@@ -209,6 +209,7 @@ export class AuthPoliciesPageService extends ListPageServiceClass {
             key,
             field: key,
             label,
+            minWidth: 96,
             filterType: 'SELECT',
             filterOptions: allowedFilterOptions,
             cell: BooleanCellComponent,
@@ -223,6 +224,7 @@ export class AuthPoliciesPageService extends ListPageServiceClass {
                 key: 'name',
                 field: 'name',
                 label: 'Name',
+                minWidth: 160,
                 filterType: 'TEXTINPUT',
                 ...hoverActionsCell({
                     menuItems: this.menuItems,
@@ -254,6 +256,7 @@ export class AuthPoliciesPageService extends ListPageServiceClass {
                 key: 'createdAt',
                 field: 'createdAt',
                 label: 'Created At',
+                minWidth: 160,
                 valueFormatter: this.createdAtFormatter,
                 filterType: 'DATETIME',
                 filterPlaceholder: 'Any time',
