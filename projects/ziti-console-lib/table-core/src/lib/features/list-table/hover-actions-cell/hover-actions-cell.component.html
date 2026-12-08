@@ -3,6 +3,11 @@
     @if (statusHtml) {
       <span class="lt-hover-status" [innerHTML]="safe(statusHtml)"></span>
     }
+    @if (namePrefix) {
+      <span class="lt-hover-prefix" [matTooltip]="namePrefix.tooltip" [matTooltipShowDelay]="0">
+        <span class="lt-hover-prefix-icon" [ngClass]="namePrefix.iconClass" [style.color]="namePrefix.iconColor || null"></span>
+      </span>
+    }
     @if (html) {
       <span class="lt-hover-text lt-hover-html" [innerHTML]="safe(html)"></span>
     } @else if (!text) {

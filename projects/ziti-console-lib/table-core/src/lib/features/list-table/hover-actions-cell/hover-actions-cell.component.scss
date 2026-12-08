@@ -30,6 +30,20 @@
   gap: 0.25rem;
 }
 
+// a status or callout icon before the text, kept out of the ellipsis so it never collapses
+.lt-hover-prefix {
+  align-items: center;
+  display: inline-flex;
+  flex: 0 0 auto;
+  justify-content: center;
+}
+
+.lt-hover-prefix-icon {
+  // default tone; a page can override per icon via the prefix result's iconColor
+  color: var(--lt-warning, #f5a93d);
+  font-size: 1rem;
+}
+
 .lt-hover-text {
   display: block;
   flex: 0 1 auto;
