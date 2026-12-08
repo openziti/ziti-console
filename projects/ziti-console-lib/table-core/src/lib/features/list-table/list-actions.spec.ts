@@ -148,6 +148,12 @@ describe('list-actions helpers', () => {
             expect(inputs.buttons.map((b: any) => b.action)).toEqual(['edit']);
         });
 
+        it('carries the row into the cell inputs so the cell can read its state', () => {
+            const row: Row = {id: 'a', name: 'edge-01'};
+            const inputs: any = hoverActionsCell(config).cellInputs!(context(row));
+            expect(inputs.row).toBe(row);
+        });
+
         it('drops a button when its menu item is later removed from the captured array in place', () => {
             const menuItems = [
                 {name: 'Edit', action: 'edit'},
