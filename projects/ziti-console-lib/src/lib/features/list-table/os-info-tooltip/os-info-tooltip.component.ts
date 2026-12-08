@@ -40,7 +40,9 @@ export class OsInfoTooltipComponent {
         if (ver.includes('windows') || os.includes('mingw') || os.includes('windows')) {
             return 'windows';
         }
-        if (os.includes('darwin')) {
+        // Tunnelers report the OS as "macOS" now (older SDKs said "darwin"), and iOS
+        // shares the Apple glyph, so match all three.
+        if (os.includes('darwin') || os.includes('mac') || os.includes('ios')) {
             return 'apple';
         }
         if (os.includes('linux')) {

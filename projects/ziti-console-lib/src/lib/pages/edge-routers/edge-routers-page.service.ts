@@ -144,6 +144,8 @@ export class EdgeRoutersPageService extends ListPageServiceClass {
         const osRenderer = (row) => {
             const osMap: any = {
                 'darwin': 'apple',
+                'mac': 'apple',
+                'ios': 'apple',
                 'linux': 'linux',
                 'android': 'android',
                 'windows': 'windows'
@@ -363,7 +365,8 @@ export class EdgeRoutersPageService extends ListPageServiceClass {
             const ver = (row?.data?.versionInfo?.osVersion || '').toLowerCase();
             let cls = 'other';
             if (ver.includes('windows') || os.includes('windows') || os.includes('mingw')) cls = 'windows';
-            else if (os.includes('darwin')) cls = 'apple';
+            // Match "macOS" (newer) and "darwin" (older SDKs); iOS shares the Apple glyph.
+            else if (os.includes('darwin') || os.includes('mac') || os.includes('ios')) cls = 'apple';
             else if (os.includes('linux')) cls = 'linux';
             else if (os.includes('android')) cls = 'android';
             return `<span class="os ${cls}"></span>`;

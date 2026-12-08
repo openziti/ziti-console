@@ -56,6 +56,12 @@ export class TokenCellComponent {
     @Input() expiredActions: TokenAction[] = [
         {label: 'Re-issue enrollment', action: 'reissue-enrollment', icon: 'icon-refresh'},
     ];
+    /** Actions offered from the "Enrolled" status chip. Only a cert-enrolled identity can
+     *  have its enrollment reset/re-issued, so password (updb) and external-IdP identities
+     *  show the plain badge with no menu (see `enrolledHasActions`). */
+    @Input() enrolledActions: TokenAction[] = [
+        {label: 'Reissue enrollment', action: 'reset-enrollment', icon: 'icon-refresh'},
+    ];
 
     @ViewChild('trigger') trigger?: ElementRef<HTMLElement>;
 
@@ -86,15 +92,22 @@ export class TokenCellComponent {
     }
 
     get statusLabel(): string {
-        return this.status === 'expired' ? 'Expired' : 'Token';
+        return this.status === 'expired' ? 'Expired' : 'Pending';
     }
 
-    /** A cert-enrolled identity with no pending token can have its enrollment
-     *  re-issued. Reset enrollment acts on the cert authenticator, so this is gated
-     *  on cert specifically: password (updb) and external-IdP/JWT-signer identities
-     *  have no cert to reset and are left as the empty state. */
-    get canReissue(): boolean {
-        return this.status === 'none' && !!this.row?.authenticators?.cert?.id;
+    /** An identity is enrolled once it holds an authenticator (cert or password) and has
+     *  no pending enrollment token left. This is the "registered" state - it reads as a
+     *  calm, affirmative status rather than an action. */
+    get isEnrolled(): boolean {
+        return this.status === 'none'
+            && !!(this.row?.authenticators?.cert?.id || this.row?.authenticators?.updb?.id);
+    }
+
+    /** Only a cert-enrolled identity can have its enrollment reset/re-issued, so the
+     *  Enrolled chip opens its action menu only then. Password (updb) and external-IdP/
+     *  JWT-signer identities have no cert to reset, so they show a plain Enrolled badge. */
+    get enrolledHasActions(): boolean {
+        return this.isEnrolled && !!this.row?.authenticators?.cert?.id && this.enrolledActions.length > 0;
     }
 
     get actions(): TokenAction[] {
