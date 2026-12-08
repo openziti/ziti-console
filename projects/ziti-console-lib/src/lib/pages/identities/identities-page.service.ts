@@ -64,6 +64,7 @@ export class IdentitiesPageService extends ListPageServiceClass {
         {label: 'Edge Router Connected', path: 'hasEdgeRouterConnection'},
         {label: 'OS', path: 'envInfo.os'},
         {label: 'OS Version', path: 'envInfo.osVersion'},
+        {label: 'Hostname', path: 'envInfo.hostname'},
         {label: 'SDK', path: 'sdkInfo.version'},
         {label: 'App Version', path: 'sdkInfo.appVersion'},
         {label: 'Type', path: 'typeId'},
@@ -189,7 +190,7 @@ export class IdentitiesPageService extends ListPageServiceClass {
             if (row?.data?.envInfo) {
                 if (row?.data?.envInfo?.osVersion&&row?.data?.envInfo?.osVersion.toLowerCase().indexOf("windows")>=0) os = "windows";
                 else {
-                    if (row?.data?.envInfo?.os&&row?.data?.envInfo?.os.toLowerCase().indexOf("darwin")>=0) os = "apple";
+                    if (row?.data?.envInfo?.os&&(row?.data?.envInfo?.os.toLowerCase().indexOf("darwin")>=0||row?.data?.envInfo?.os.toLowerCase().indexOf("mac")>=0||row?.data?.envInfo?.os.toLowerCase().indexOf("ios")>=0)) os = "apple";
                     else if (row?.data?.envInfo?.os&&row?.data?.envInfo?.os.toLowerCase().indexOf("linux")>=0) os = "linux";
                     else if (row?.data?.envInfo?.os&&row?.data?.envInfo?.os.toLowerCase().indexOf("android")>=0) os = "android";
                     else if (row?.data?.envInfo?.os&&row?.data?.envInfo?.os.toLowerCase().indexOf("windows")>=0) os = "windows";
@@ -404,7 +405,9 @@ export class IdentitiesPageService extends ListPageServiceClass {
             const ver = (row?.data?.envInfo?.osVersion || '').toLowerCase();
             let cls = 'other';
             if (ver.includes('windows') || os.includes('windows') || os.includes('mingw')) cls = 'windows';
-            else if (os.includes('darwin')) cls = 'apple';
+            // Tunnelers report the OS as "macOS" now (older SDKs said "darwin"), and iOS
+            // shares the Apple glyph, so match all three.
+            else if (os.includes('darwin') || os.includes('mac') || os.includes('ios')) cls = 'apple';
             else if (os.includes('linux')) cls = 'linux';
             else if (os.includes('android')) cls = 'android';
             return `<span class="os ${cls}"></span>`;
@@ -433,17 +436,6 @@ export class IdentitiesPageService extends ListPageServiceClass {
             const status = this.getConnectionStatus(row?.data);
             const label = status === 'online' ? 'Online' : status === 'offline' ? 'Offline' : 'Unknown';
             return `<span class="lt-status lt-status-${status}">${label}</span>`;
-        };
-
-        // Color-coded Type pill with an icon: Default = blue, Router = green. Icon drawn
-        // via CSS (::before) since [innerHTML] strips inline <svg>.
-        const typeBadgeRenderer = (row) => {
-            const t = row?.data?.type?.name || row?.data?.type || '';
-            const key = String(t).toLowerCase();
-            const cls = key === 'router' ? 'lt-type-router'
-                : key === 'default' ? 'lt-type-default'
-                : 'lt-type-other';
-            return `<span class="lt-type-badge ${cls}">${t}</span>`;
         };
 
         let tableColumns: ListColumn[] = [
@@ -533,6 +525,18 @@ export class IdentitiesPageService extends ListPageServiceClass {
                 width: 125,
             },
             {
+                key: 'hostname',
+                field: 'envInfo.hostname',
+                label: 'Hostname',
+                minWidth: 120,
+                valueFormatter: (shim) => shim.value || '-',
+                // envInfo is a JSON blob the controller cannot filter or sort on
+                // ("unknown symbol"), so this column is display-only.
+                resizable: true,
+                cellClass: 'nf-cell-vert-align',
+                width: 180,
+            },
+            {
                 key: 'type',
                 field: 'type.name',
                 label: 'Type',
@@ -548,7 +552,6 @@ export class IdentitiesPageService extends ListPageServiceClass {
                     {label: 'Default', value: 'Default', chipClass: 'lt-type-badge lt-type-default'},
                     {label: 'Router', value: 'Router', chipClass: 'lt-type-badge lt-type-router'},
                 ],
-                cellHtml: typeBadgeRenderer,
                 resizable: true,
                 sortable: true,
                 cellClass: 'nf-cell-vert-align',

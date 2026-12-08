@@ -3,8 +3,8 @@
   align-items: center;
 }
 
-// table pill standard (see .lt-type-badge / .lt-status in global.scss): light
-// weight + pill radius + faint accent border mixed into the page background
+// table badge standard (see .lt-status in global.scss): light weight + squared
+// radius + faint accent border mixed into the page background
 .token-chip {
   display: inline-flex;
   align-items: center;
@@ -17,7 +17,7 @@
   font-weight: 500;
   line-height: 1.2;
   border: 1px solid transparent;
-  border-radius: 999px;
+  border-radius: var(--lt-radius);
   cursor: pointer;
   white-space: nowrap;
   transition: filter 0.15s;
@@ -40,21 +40,21 @@
     border-color: color-mix(in srgb, var(--lt-link) 42%, var(--background));
   }
 
-  &.expired,
-  &.reissue {
-    // deep rust label (not a darkened amber) so it contrasts strongly with the
-    // light amber fill, matching the other pills' label strength; dark mode lifts
-    // the text token so it stays legible on the dark fill
-    color: var(--lt-warning-text, #92400e);
-    background: color-mix(in srgb, var(--lt-warning, #f5a93d) 20%, var(--lt-control-bg));
-    border-color: color-mix(in srgb, var(--lt-warning, #f5a93d) 55%, var(--background));
+  // an expired token is an error state, so it reads red (deep red label on a light
+  // red fill); dark mode lifts the text token so it stays legible on the dark fill
+  &.expired {
+    color: var(--lt-negative-text, #b91c1c);
+    background: color-mix(in srgb, var(--lt-negative, #dc2626) 20%, var(--lt-control-bg));
+    border-color: color-mix(in srgb, var(--lt-negative, #dc2626) 55%, var(--background));
   }
-}
 
-// instant-action variant (single action, no dropdown): a squared button carrying the
-// action's icon, so a one-tap action reads as a button rather than a dropdown pill
-.token-chip.is-action {
-  border-radius: var(--lt-radius);
+  // enrolled (registered) is a complete, healthy state, so it reads green to match the
+  // Online status badge: deep green label on a light green fill
+  &.enrolled {
+    color: var(--lt-positive-text, #166534);
+    background: color-mix(in srgb, var(--lt-positive, #16a34a) 16%, var(--lt-control-bg));
+    border-color: color-mix(in srgb, var(--lt-positive, #16a34a) 45%, var(--background));
+  }
 }
 
 // a leading action icon on the instant-action chip. An inline-SVG icon (iconSvg) is
@@ -69,12 +69,12 @@
   color: currentColor;
 }
 
-// reissue is a direct-action button (no dropdown): a refresh icon before the label
-.token-reissue-icon {
+// the check glyph before the "Enrolled" label
+.token-enrolled-icon {
   flex: 0 0 auto;
   display: block;
-  width: 0.75rem;
-  height: 0.75rem;
+  width: 0.8125rem;
+  height: 0.8125rem;
 }
 
 .token-empty {
