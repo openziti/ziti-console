@@ -1,3 +1,18 @@
+# app-ziti-console-v4.9.0
+# ziti-console-lib-v1.9.0
+## Feature/Improvements
+* [Issue #1039](https://github.com/openziti/ziti-console/issues/1039) - New list-table UI: add a Hostname column and Enrolled status chip, match macOS/iOS and refreshed Linux OS icons, and rework the Type column into a filter-chip badge
+* [Issue #1039](https://github.com/openziti/ziti-console/issues/1039) - Give list-table columns a minimum width so they keep their shape
+* [Issue #1034](https://github.com/openziti/ziti-console/issues/1034) - Introduce the V2 Identities and Service Policy forms
+* [Issue #1022](https://github.com/openziti/ziti-console/issues/1022) - Auto-size table columns to fit their content
+* [Issue #1005](https://github.com/openziti/ziti-console/issues/1005) - Add a "Clear filters" button to the list-table controls
+* [Issue #1028](https://github.com/openziti/ziti-console/issues/1028) - Add link listener status display and styling to the edge router form
+* [Issue #1030](https://github.com/openziti/ziti-console/issues/1030) - Filter the hover-action menu icons by the user's permissions for the entity
+* [Issue #1031](https://github.com/openziti/ziti-console/issues/1031) - Update the Node runtime from 20 to 24 LTS
+## Bug Fixes
+* [Issue #1037](https://github.com/openziti/ziti-console/issues/1037) - Fix the hover-action cells crashing the list-tables when a row shows a status icon before the name
+
+
 # app-ziti-console-v4.8.1
 # ziti-console-lib-v1.8.1
 ## Feature/Improvements
