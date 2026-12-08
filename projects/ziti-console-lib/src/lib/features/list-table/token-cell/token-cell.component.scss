@@ -18,7 +18,6 @@
   line-height: 1.2;
   border: 1px solid transparent;
   border-radius: var(--lt-radius);
-  cursor: pointer;
   white-space: nowrap;
   transition: filter 0.15s;
 
@@ -27,11 +26,6 @@
     width: 0.5625rem;
     height: auto;
     opacity: 0.75;
-  }
-
-  &:hover,
-  &.is-open {
-    filter: brightness(0.96);
   }
 
   &.available {
@@ -48,12 +42,23 @@
     border-color: color-mix(in srgb, var(--lt-negative, #dc2626) 55%, var(--background));
   }
 
-  // enrolled (registered) is a complete, healthy state, so it reads green to match the
-  // Online status badge: deep green label on a light green fill
+  // enrolled (registered) is a complete, healthy state, so it reads green, the same hue
+  // as the Online status badge: deep green label on a light green fill
   &.enrolled {
     color: var(--lt-positive-text, #166534);
     background: color-mix(in srgb, var(--lt-positive, #16a34a) 16%, var(--lt-control-bg));
     border-color: color-mix(in srgb, var(--lt-positive, #16a34a) 45%, var(--background));
+  }
+}
+
+// only the interactive (button) chips get the pointer and hover feedback; the
+// no-action Enrolled chip renders as a <span> and stays non-interactive
+button.token-chip {
+  cursor: pointer;
+
+  &:hover,
+  &.is-open {
+    filter: brightness(0.96);
   }
 }
 
@@ -69,12 +74,12 @@
   color: currentColor;
 }
 
-// the check glyph before the "Enrolled" label
+// the check glyph before the "Enrolled" label; sized in em so it tracks the chip text
 .token-enrolled-icon {
   flex: 0 0 auto;
   display: block;
-  width: 0.8125rem;
-  height: 0.8125rem;
+  width: 1em;
+  height: 1em;
 }
 
 .token-empty {

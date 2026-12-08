@@ -438,6 +438,17 @@ export class IdentitiesPageService extends ListPageServiceClass {
             return `<span class="lt-status lt-status-${status}">${label}</span>`;
         };
 
+        // Color-coded Type pill (Default blue, Router green). The table cell needs its own
+        // renderer: chipClass styles only the filter dropdown, not the cell.
+        const typeBadgeRenderer = (row) => {
+            const t = row?.data?.type?.name || row?.data?.type || '';
+            const key = String(t).toLowerCase();
+            const cls = key === 'router' ? 'lt-type-router'
+                : key === 'default' ? 'lt-type-default'
+                : 'lt-type-other';
+            return `<span class="lt-type-badge ${cls}">${t}</span>`;
+        };
+
         let tableColumns: ListColumn[] = [
             {
                 key: 'name',
@@ -552,6 +563,7 @@ export class IdentitiesPageService extends ListPageServiceClass {
                     {label: 'Default', value: 'Default', chipClass: 'lt-type-badge lt-type-default'},
                     {label: 'Router', value: 'Router', chipClass: 'lt-type-badge lt-type-router'},
                 ],
+                cellHtml: typeBadgeRenderer,
                 resizable: true,
                 sortable: true,
                 cellClass: 'nf-cell-vert-align',

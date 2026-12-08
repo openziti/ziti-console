@@ -54,6 +54,7 @@ body {
     --lt-info-text: #9bb0ff;
     --lt-positive-text: #5fd98a;
     --lt-warning-text: #f0b45e;
+    --lt-negative-text: #f08a8a;
 }
 
 .filters .navigate {

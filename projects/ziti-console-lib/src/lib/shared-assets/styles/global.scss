@@ -2560,6 +2560,17 @@ a {
   }
 }
 
+// fallback for any unexpected type: neutral pill, no leading glyph
+.lt-type-other {
+  color: var(--lt-cell-text);
+  background: color-mix(in srgb, var(--lt-border) 45%, transparent);
+  border-color: color-mix(in srgb, var(--lt-border) 55%, var(--background));
+
+  &::before {
+    display: none;
+  }
+}
+
 .lt-cell .lt-status-online {
   color: var(--lt-positive-text);
   background: color-mix(in srgb, var(--lt-positive) 14%, transparent);
