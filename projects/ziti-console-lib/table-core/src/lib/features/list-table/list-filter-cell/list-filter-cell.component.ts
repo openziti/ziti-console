@@ -150,17 +150,38 @@ export class ListFilterCellComponent implements OnInit, OnDestroy {
             return DATE_PRESETS;
         }
         if (this.mode === 'multi') {
-            let raw: any[];
             if (this.isAttributeMode) {
-                const getAttrs = this.column.headerParams?.['getRoleAttributes'];
-                raw = (typeof getAttrs === 'function' ? getAttrs() : null) || this.column.filterOptions || [];
-            } else {
-                raw = this.column.getFilterOptions ? this.column.getFilterOptions() : (this.column.filterOptions || []);
+                return this.resolveAttributeOptions();
             }
+            const raw = this.column.getFilterOptions ? this.column.getFilterOptions() : (this.column.filterOptions || []);
             return raw.map((a: any) => (typeof a === 'string' ? {label: a, value: a} : a));
         }
         const raw = this.column.getFilterOptions ? this.column.getFilterOptions() : this.column.filterOptions || [];
         return raw as FilterOption[];
+    }
+
+    // Each option's value carries its prefix ("#name" role, "@id" named) so it matches
+    // the stored value; bare "name" never does. Named entities were also missing before.
+    private resolveAttributeOptions(): FilterOption[] {
+        const params: any = this.column.headerParams || {};
+        const call = (key: string): any => (typeof params[key] === 'function' ? params[key]() : null);
+        const roleAttrs: any[] = call('getRoleAttributes') || this.column.filterOptions || [];
+        const namedAttrs: any[] = call('getNamedAttributes') || [];
+        const namedMap: Record<string, any> = call('getNamedAttributesMap') || {};
+        const nameOf = (a: any): string => `${typeof a === 'string' ? a : (a?.label ?? a?.value ?? '')}`;
+
+        const roleOptions: FilterOption[] = roleAttrs
+            .map(nameOf)
+            .filter((name) => name !== '')
+            .map((name) => {
+                const value = name.charAt(0) === '#' ? name : '#' + name;
+                return {label: value, value};
+            });
+        const namedOptions: FilterOption[] = namedAttrs
+            .map(nameOf)
+            .filter((name) => name !== '')
+            .map((name) => ({label: '@' + name, value: '@' + (namedMap[name] ?? name)}));
+        return [...roleOptions, ...namedOptions];
     }
 
     // ------------------------------------------------------------------ display
