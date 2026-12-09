@@ -128,6 +128,7 @@ export * from './lib/features/projectable-forms/service-policy/service-policy-fo
 export * from './lib/features/projectable-forms/form-shell/form-segmented.component';
 export * from './lib/features/projectable-forms/form-shell/form-associated-group.component';
 export * from './lib/features/token-combo/token-combo.component';
+export * from './lib/features/projectable-forms/identity/identity-permissions-modal.component';
 export * from './lib/features/projectable-forms/form-shell/form-tabs.component';
 export * from './lib/features/projectable-forms/identity/identity-form.service';
 export * from './lib/features/projectable-forms/edge-router/edge-router-form.component';

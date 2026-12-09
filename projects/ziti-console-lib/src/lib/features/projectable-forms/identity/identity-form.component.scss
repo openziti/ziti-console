@@ -180,3 +180,18 @@
     min-width: 100%;
   }
 }
+
+// Custom access summary row (old form): keep the EDIT link off the right edge and readable
+.access-edit-row {
+  margin-top: var(--marginMedium);
+  padding-right: var(--paddingMedium);
+
+  .access-edit-link {
+    font-size: 0.8125rem;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    color: var(--primaryColor);
+  }
+
+  &:hover .access-edit-link { text-decoration: underline; }
+}

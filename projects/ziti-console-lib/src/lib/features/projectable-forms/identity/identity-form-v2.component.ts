@@ -5,6 +5,7 @@ import {TokenMemo} from '../form-shell/token-memo';
 import {AssociatedPager} from '../form-shell/associated-pager';
 import {FormSummaryRow} from '../form-shell/form-summary.component';
 import {isEqual} from 'lodash';
+import {accessLevelOf, AccessLevel} from './identity-permissions';
 
 // Beta redesign of the identity form; logic is inherited, only the view differs.
 @Component({
@@ -141,7 +142,14 @@ export class IdentityFormV2Component extends IdentityFormComponent {
     if (this.enrollmentType === 'updb' || (s && typeOf(s.enrollment) === 'updb')) {
       rows.push({label: 'UPDB Username', value: this.enrollmentType === 'updb' ? (d.enrollment?.updb || '-') : '-', saved: s ? (typeOf(s.enrollment) === 'updb' ? (s.enrollment?.updb || '-') : '-') : undefined});
     }
-    rows.push({label: 'Admin', value: d.isAdmin ? 'Yes' : 'No', tone: d.isAdmin ? 'primary' : 'muted', saved: s ? (s.isAdmin ? 'Yes' : 'No') : undefined});
+    if (this.showPermissions) {
+      const levelLabel = (level: AccessLevel) => ({admin: 'Full admin', readonly: 'Read-only admin', custom: 'Custom access'}[level as string] || '-');
+      const tokens = (o: any) => (o?.permissions || []).filter((t: string) => t !== 'admin' && t !== 'admin_readonly');
+      rows.push({label: 'Access level', value: levelLabel(this.accessLevel), saved: s ? levelLabel(accessLevelOf(!!s.isAdmin, s.permissions)) : undefined});
+      rows.push({label: 'Permissions', value: '', list: tokens(d), savedList: s ? tokens(s) : undefined});
+    } else {
+      rows.push({label: 'Admin', value: d.isAdmin ? 'Yes' : 'No', tone: d.isAdmin ? 'primary' : 'muted', saved: s ? (s.isAdmin ? 'Yes' : 'No') : undefined});
+    }
     rows.push({label: 'Attributes', value: '', list: hashed(d.roleAttributes), savedList: s ? hashed(s.roleAttributes) : undefined});
     rows.push({label: 'Auth Policy', value: authName(d.authPolicyId), saved: s ? authName(s.authPolicyId) : undefined});
     if (d.externalId || s?.externalId) {

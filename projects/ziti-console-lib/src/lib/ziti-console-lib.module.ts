@@ -103,6 +103,7 @@ import { FormPageHeaderComponent } from "./features/projectable-forms/form-shell
 import { FormSummaryComponent } from "./features/projectable-forms/form-shell/form-summary.component";
 import { ServicePolicyFormV2Component } from "./features/projectable-forms/service-policy/service-policy-form-v2.component";
 import { FormSegmentedComponent } from "./features/projectable-forms/form-shell/form-segmented.component";
+import { IdentityPermissionsModalComponent } from "./features/projectable-forms/identity/identity-permissions-modal.component";
 import { TokenComboComponent } from "./features/token-combo/token-combo.component";
 import { FormAssociatedGroupComponent } from "./features/projectable-forms/form-shell/form-associated-group.component";
 import { FormTabsComponent } from "./features/projectable-forms/form-shell/form-tabs.component";
@@ -262,6 +263,7 @@ import {
         FormSegmentedComponent,
         FormAssociatedGroupComponent,
         TokenComboComponent,
+        IdentityPermissionsModalComponent,
         FormTabsComponent,
         EdgeRouterFormComponent,
         TransitRouterFormComponent,
@@ -400,6 +402,7 @@ import {
         FormSegmentedComponent,
         FormAssociatedGroupComponent,
         TokenComboComponent,
+        IdentityPermissionsModalComponent,
         FormTabsComponent,
         LoadingIndicatorComponent,
         GrowlerModule,
