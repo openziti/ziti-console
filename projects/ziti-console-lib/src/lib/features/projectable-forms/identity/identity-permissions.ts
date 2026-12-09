@@ -30,9 +30,6 @@ export const PERMISSION_GROUPS: PermissionGroup[] = [
     {key: 'posture-check', label: 'Posture checks'},
   ]},
   {label: 'Authentication', resources: [
-    {key: 'auth-policy', label: 'Authentication policies'},
-    {key: 'external-jwt-signer', label: 'JWT signers'},
-    {key: 'ca', label: 'Certificate authorities'},
     {key: 'enrollment', label: 'Enrollments'},
   ]},
   {label: 'Management', resources: [

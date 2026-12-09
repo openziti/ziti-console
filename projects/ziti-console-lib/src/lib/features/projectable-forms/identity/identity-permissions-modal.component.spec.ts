@@ -46,7 +46,7 @@ describe('IdentityPermissionsModalComponent', () => {
 
     it('filters the groups by label or key and drops groups with no match', () => {
         const m = modal();
-        m.query = 'jwt';
+        m.query = 'enroll';
         expect(m.visibleGroups.map((g) => g.label)).toEqual(['Authentication']);
         expect(m.matches).toBe(1);
         m.query = 'POLICIES';
