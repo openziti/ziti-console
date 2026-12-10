@@ -451,6 +451,12 @@ export class ListTableComponent implements OnInit, AfterViewInit, AfterViewCheck
     // width of the leading checkbox column injected into nested grids when selectChildren is on
     readonly treeSelectColRem = 2.25;
 
+    // Floor width for a column with no fixed width and no minWidth, so it cannot
+    // collapse to nothing on a narrow screen.
+    readonly DEFAULT_MIN_WIDTH = 90;
+    // Width of each select and row-menu gutter column (3.75rem).
+    readonly GUTTER_COL_PX = 60;
+
     // ---- column chooser (skinned show/hide + reorder panel) ----
     showColumnChooser = false;
 
@@ -762,6 +768,22 @@ export class ListTableComponent implements OnInit, AfterViewInit, AfterViewCheck
 
     colWidth(col: ListColumn): string | null {
         return col.width != null ? `${col.width}px` : null;
+    }
+
+    /** Smallest width the table may shrink to before it scrolls sideways: every column's
+     *  width (or its floor) plus the select and menu gutters, so columns never get squeezed to nothing. */
+    tableMinWidth(): number {
+        let px = this.visibleColumns.reduce(
+            (sum, c) => sum + (c.width != null ? c.width : (c.minWidth ?? this.DEFAULT_MIN_WIDTH)),
+            0,
+        );
+        if (!this.options?.noSelect) {
+            px += this.GUTTER_COL_PX;
+        }
+        if (!this.options?.noMenu) {
+            px += this.GUTTER_COL_PX;
+        }
+        return px;
     }
 
     // ---------------------------------------------------------------- cells
@@ -1244,7 +1266,7 @@ export class ListTableComponent implements OnInit, AfterViewInit, AfterViewCheck
 
     gridTemplate(level: number): string {
         const tracks = this.columnsForLevel(level)
-            .map((c) => (c.width != null ? `${c.width}px` : 'minmax(0, 1fr)'));
+            .map((c) => (c.width != null ? `${c.width}px` : `minmax(${c.minWidth ?? this.DEFAULT_MIN_WIDTH}px, 1fr)`));
         if (this.childSelectEnabled) {
             tracks.unshift(`${this.treeSelectColRem}rem`);
         }

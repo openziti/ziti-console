@@ -2340,6 +2340,7 @@ a {
   --lt-info: #2563eb;
   --lt-positive-text: #166534;
   --lt-positive: #16a34a;
+  --lt-negative-text: #b91c1c;
   --lt-negative: #dc2626;
   --lt-warning-text: #92400e;
   --lt-warning: var(--highlighted, #f5a93d);
@@ -2420,11 +2421,18 @@ a {
 // page (which uses .ag-cell) is untouched: compact, aligned O/S glyphs and light
 // role chips that follow the table's accent token (so they pick up the skin).
 .lt-cell .os {
-  width: 1.375rem;
-  height: 1.375rem;
+  width: 1.625rem;
+  height: 1.625rem;
   top: 0;
+  background-position: center;
   vertical-align: middle;
   cursor: default;
+}
+
+// O/S cells pad more on the left than the right, so a centered glyph lands right of
+// true center; even the left pad up here so it sits in the middle (glyph is innerHTML).
+.lt-cell.lt-cell-center:has(.os) {
+  padding-left: 0.625rem;
 }
 
 // Role/named-attribute chips: role (#) = primary, named (@) = secondary — the tag
@@ -2552,6 +2560,7 @@ a {
   }
 }
 
+// fallback for any unexpected type: neutral pill, no leading glyph
 .lt-type-other {
   color: var(--lt-cell-text);
   background: color-mix(in srgb, var(--lt-border) 45%, transparent);

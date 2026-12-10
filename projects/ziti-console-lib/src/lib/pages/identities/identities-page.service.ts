@@ -64,6 +64,7 @@ export class IdentitiesPageService extends ListPageServiceClass {
         {label: 'Edge Router Connected', path: 'hasEdgeRouterConnection'},
         {label: 'OS', path: 'envInfo.os'},
         {label: 'OS Version', path: 'envInfo.osVersion'},
+        {label: 'Hostname', path: 'envInfo.hostname'},
         {label: 'SDK', path: 'sdkInfo.version'},
         {label: 'App Version', path: 'sdkInfo.appVersion'},
         {label: 'Type', path: 'typeId'},
@@ -189,7 +190,7 @@ export class IdentitiesPageService extends ListPageServiceClass {
             if (row?.data?.envInfo) {
                 if (row?.data?.envInfo?.osVersion&&row?.data?.envInfo?.osVersion.toLowerCase().indexOf("windows")>=0) os = "windows";
                 else {
-                    if (row?.data?.envInfo?.os&&row?.data?.envInfo?.os.toLowerCase().indexOf("darwin")>=0) os = "apple";
+                    if (row?.data?.envInfo?.os&&(row?.data?.envInfo?.os.toLowerCase().indexOf("darwin")>=0||row?.data?.envInfo?.os.toLowerCase().indexOf("mac")>=0||row?.data?.envInfo?.os.toLowerCase().indexOf("ios")>=0)) os = "apple";
                     else if (row?.data?.envInfo?.os&&row?.data?.envInfo?.os.toLowerCase().indexOf("linux")>=0) os = "linux";
                     else if (row?.data?.envInfo?.os&&row?.data?.envInfo?.os.toLowerCase().indexOf("android")>=0) os = "android";
                     else if (row?.data?.envInfo?.os&&row?.data?.envInfo?.os.toLowerCase().indexOf("windows")>=0) os = "windows";
@@ -404,7 +405,9 @@ export class IdentitiesPageService extends ListPageServiceClass {
             const ver = (row?.data?.envInfo?.osVersion || '').toLowerCase();
             let cls = 'other';
             if (ver.includes('windows') || os.includes('windows') || os.includes('mingw')) cls = 'windows';
-            else if (os.includes('darwin')) cls = 'apple';
+            // Tunnelers report the OS as "macOS" now (older SDKs said "darwin"), and iOS
+            // shares the Apple glyph, so match all three.
+            else if (os.includes('darwin') || os.includes('mac') || os.includes('ios')) cls = 'apple';
             else if (os.includes('linux')) cls = 'linux';
             else if (os.includes('android')) cls = 'android';
             return `<span class="os ${cls}"></span>`;
@@ -435,8 +438,8 @@ export class IdentitiesPageService extends ListPageServiceClass {
             return `<span class="lt-status lt-status-${status}">${label}</span>`;
         };
 
-        // Color-coded Type pill with an icon: Default = blue, Router = green. Icon drawn
-        // via CSS (::before) since [innerHTML] strips inline <svg>.
+        // Color-coded Type pill (Default blue, Router green). The table cell needs its own
+        // renderer: chipClass styles only the filter dropdown, not the cell.
         const typeBadgeRenderer = (row) => {
             const t = row?.data?.type?.name || row?.data?.type || '';
             const key = String(t).toLowerCase();
@@ -451,6 +454,7 @@ export class IdentitiesPageService extends ListPageServiceClass {
                 key: 'name',
                 field: 'name',
                 label: 'Name',
+                minWidth: 160,
                 filterType: 'TEXTINPUT',
                 ...hoverActionsCell({
                     menuItems: this.menuItems,
@@ -476,6 +480,7 @@ export class IdentitiesPageService extends ListPageServiceClass {
                 key: 'status',
                 field: 'hasEdgeRouterConnection',
                 label: 'Status',
+                minWidth: 100,
                 cellHtml: statusRenderer,
                 resizable: true,
                 cellClass: 'nf-cell-vert-align',
@@ -485,6 +490,7 @@ export class IdentitiesPageService extends ListPageServiceClass {
                 key: 'roleAttributes',
                 field: 'roleAttributes',
                 label: 'Roles',
+                minWidth: 140,
                 filterType: 'ATTRIBUTE',
                 headerParams: identityRolesHeaderComponentParams,
                 cell: AttributeCellComponent,
@@ -508,6 +514,7 @@ export class IdentitiesPageService extends ListPageServiceClass {
                 field: 'os',
                 label: 'O/S',
                 width: 100,
+                minWidth: 60,
                 cellHtml: osRenderer,
                 tooltip: OsInfoTooltipComponent,
                 tooltipInputs: (ctx) => ({row: ctx.row}),
@@ -520,6 +527,7 @@ export class IdentitiesPageService extends ListPageServiceClass {
                 key: 'sdk',
                 field: 'sdk',
                 label: 'SDK',
+                minWidth: 80,
                 cellHtml: sdkRenderer,
                 tooltip: SdkInfoTooltipComponent,
                 tooltipInputs: (ctx) => ({row: ctx.row}),
@@ -528,9 +536,22 @@ export class IdentitiesPageService extends ListPageServiceClass {
                 width: 125,
             },
             {
+                key: 'hostname',
+                field: 'envInfo.hostname',
+                label: 'Hostname',
+                minWidth: 120,
+                valueFormatter: (shim) => shim.value || '-',
+                // envInfo is a JSON blob the controller cannot filter or sort on
+                // ("unknown symbol"), so this column is display-only.
+                resizable: true,
+                cellClass: 'nf-cell-vert-align',
+                width: 180,
+            },
+            {
                 key: 'type',
                 field: 'type.name',
                 label: 'Type',
+                minWidth: 80,
                 filterType: 'SELECT',
                 filterField: 'type',
                 filterPlaceholder: 'Any type',
@@ -552,6 +573,7 @@ export class IdentitiesPageService extends ListPageServiceClass {
                 key: 'isAdmin',
                 field: 'isAdmin',
                 label: 'Is Admin',
+                minWidth: 96,
                 filterType: 'SELECT',
                 filterOptions: isAdminHeaderComponentParams.filterOptions,
                 cell: BooleanCellComponent,
@@ -566,6 +588,7 @@ export class IdentitiesPageService extends ListPageServiceClass {
                 key: 'createdAt',
                 field: 'createdAt',
                 label: 'Created At',
+                minWidth: 160,
                 valueFormatter: this.createdAtFormatter,
                 filterType: 'DATETIME',
                 filterPlaceholder: 'Any time',
@@ -578,6 +601,7 @@ export class IdentitiesPageService extends ListPageServiceClass {
                 key: 'token',
                 field: 'token',
                 label: 'Enrollment',
+                minWidth: 120,
                 cell: TokenCellComponent,
                 cellInputs: (ctx) => ({row: ctx.row, emitAction: ctx.emitAction}),
                 resizable: true,
@@ -587,6 +611,7 @@ export class IdentitiesPageService extends ListPageServiceClass {
                 key: 'isMfaEnabled',
                 field: 'isMfaEnabled',
                 label: 'MFA',
+                minWidth: 96,
                 // isMfaEnabled is a computed field the controller cannot filter on
                 // ("unknown symbol") - no MFA filter control.
                 cell: BooleanCellComponent,

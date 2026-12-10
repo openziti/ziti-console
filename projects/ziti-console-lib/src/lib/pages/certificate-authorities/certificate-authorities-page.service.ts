@@ -228,6 +228,7 @@ export class CertificateAuthoritiesPageService extends ListPageServiceClass {
             key,
             field: key,
             label,
+            minWidth: 96,
             filterType: 'SELECT',
             filterOptions: options,
             cell: BooleanCellComponent,
@@ -242,6 +243,7 @@ export class CertificateAuthoritiesPageService extends ListPageServiceClass {
                 key: 'name',
                 field: 'name',
                 label: 'Name',
+                minWidth: 160,
                 filterType: 'TEXTINPUT',
                 ...hoverActionsCell({
                     menuItems: this.menuItems,
@@ -269,6 +271,7 @@ export class CertificateAuthoritiesPageService extends ListPageServiceClass {
                 key: 'jwt',
                 field: 'jwt',
                 label: 'JWT',
+                minWidth: 60,
                 filterType: 'TEXTINPUT',
                 cellHtml: jwtColumnRenderer,
                 onCellClick: (ctx) => {
@@ -286,6 +289,7 @@ export class CertificateAuthoritiesPageService extends ListPageServiceClass {
                 key: 'createdAt',
                 field: 'createdAt',
                 label: 'Created At',
+                minWidth: 160,
                 valueFormatter: this.createdAtFormatter,
                 filterType: 'DATETIME',
                 filterPlaceholder: 'Any time',

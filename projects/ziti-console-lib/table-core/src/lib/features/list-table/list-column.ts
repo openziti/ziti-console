@@ -73,6 +73,8 @@ export interface ListColumn<T = any> {
     // ---- sizing / layout ------------------------------------------------------
     /** Initial width in px. Omit to let the column flex to fill available space. */
     width?: number;
+    /** Smallest width in px the column may shrink to, for resizing and before the table
+     *  scrolls sideways. A flexible column with no minWidth uses the table's default floor. */
     minWidth?: number;
     /** Defaults to true. */
     resizable?: boolean;

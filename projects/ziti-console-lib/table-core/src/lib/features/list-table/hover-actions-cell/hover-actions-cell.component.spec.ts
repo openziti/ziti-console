@@ -171,6 +171,50 @@ describe('HoverActionsCellComponent', () => {
         });
     });
 
+    describe('the name prefix icon', () => {
+        const prefixCfg = (fn: (row: any) => any) => ({getNamePrefix: fn});
+
+        it('draws no prefix when the cell has no getNamePrefix', () => {
+            render({text: 'edge-01', buttons: []});
+            expect(component.namePrefix).toBeNull();
+            expect(host.querySelector('.lt-hover-prefix')).toBeNull();
+        });
+
+        it('draws no prefix when getNamePrefix says not to show one', () => {
+            render({text: 'edge-01', buttons: [], row: {id: 'a'}, cellConfig: prefixCfg(() => ({show: false}))});
+            expect(component.namePrefix).toBeNull();
+            expect(host.querySelector('.lt-hover-prefix')).toBeNull();
+        });
+
+        it('reads the row and draws the icon with its class and color when shown', () => {
+            const getNamePrefix = jasmine.createSpy('getNamePrefix').and.returnValue({
+                show: true,
+                iconClass: 'icon-warning',
+                tooltip: 'Needs attention',
+                iconColor: 'rgb(1, 2, 3)',
+            });
+            render({text: 'edge-01', buttons: [], row: {id: 'a'}, cellConfig: {getNamePrefix}});
+            expect(getNamePrefix).toHaveBeenCalledWith({id: 'a'});
+            const icon = host.querySelector('.lt-hover-prefix-icon') as HTMLElement;
+            expect(icon).toBeTruthy();
+            expect(icon.classList).toContain('icon-warning');
+            expect(icon.style.color).toBe('rgb(1, 2, 3)');
+        });
+
+        it('renders the tooltip-bound prefix without crashing, since MatTooltip is imported', () => {
+            // before the fix this binding threw NG0303 and took the page down
+            expect(() =>
+                render({
+                    text: 'edge-01',
+                    buttons: [],
+                    row: {id: 'a'},
+                    cellConfig: prefixCfg(() => ({show: true, iconClass: 'icon-warning', tooltip: 'hi'})),
+                })
+            ).not.toThrow();
+            expect(host.querySelector('.lt-hover-prefix')).toBeTruthy();
+        });
+    });
+
     describe('reserve', () => {
         it('puts the reserve class on the host so the icons keep their slot', () => {
             render({reserve: true, buttons: [button()]});

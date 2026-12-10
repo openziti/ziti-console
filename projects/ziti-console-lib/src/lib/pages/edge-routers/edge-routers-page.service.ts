@@ -144,6 +144,8 @@ export class EdgeRoutersPageService extends ListPageServiceClass {
         const osRenderer = (row) => {
             const osMap: any = {
                 'darwin': 'apple',
+                'mac': 'apple',
+                'ios': 'apple',
                 'linux': 'linux',
                 'android': 'android',
                 'windows': 'windows'
@@ -363,7 +365,8 @@ export class EdgeRoutersPageService extends ListPageServiceClass {
             const ver = (row?.data?.versionInfo?.osVersion || '').toLowerCase();
             let cls = 'other';
             if (ver.includes('windows') || os.includes('windows') || os.includes('mingw')) cls = 'windows';
-            else if (os.includes('darwin')) cls = 'apple';
+            // Match "macOS" (newer) and "darwin" (older SDKs); iOS shares the Apple glyph.
+            else if (os.includes('darwin') || os.includes('mac') || os.includes('ios')) cls = 'apple';
             else if (os.includes('linux')) cls = 'linux';
             else if (os.includes('android')) cls = 'android';
             return `<span class="os ${cls}"></span>`;
@@ -401,6 +404,7 @@ export class EdgeRoutersPageService extends ListPageServiceClass {
                 key: 'name',
                 field: 'name',
                 label: 'Name',
+                minWidth: 160,
                 filterType: 'TEXTINPUT',
                 ...hoverActionsCell({
                     menuItems: this.menuItems,
@@ -422,6 +426,7 @@ export class EdgeRoutersPageService extends ListPageServiceClass {
                 key: 'os',
                 field: 'os',
                 label: 'O/S',
+                minWidth: 60,
                 width: 100,
                 cellHtml: osRenderer,
                 tooltip: OsInfoTooltipComponent,
@@ -433,6 +438,7 @@ export class EdgeRoutersPageService extends ListPageServiceClass {
                 key: 'roleAttributes',
                 field: 'roleAttributes',
                 label: 'Roles',
+                minWidth: 140,
                 filterType: 'ATTRIBUTE',
                 headerParams: edgeRouterRolesHeaderComponentParams,
                 cell: AttributeCellComponent,
@@ -450,6 +456,7 @@ export class EdgeRoutersPageService extends ListPageServiceClass {
                 key: 'verified',
                 field: 'isVerified',
                 label: 'Verified',
+                minWidth: 96,
                 cell: BooleanCellComponent,
                 cellInputs: (ctx) => ({value: ctx.value, trueLabel: 'Verified'}),
                 width: 100,
@@ -462,6 +469,7 @@ export class EdgeRoutersPageService extends ListPageServiceClass {
                 key: 'online',
                 field: 'isOnline',
                 label: 'Online',
+                minWidth: 96,
                 cell: BooleanCellComponent,
                 cellInputs: (ctx) => ({value: ctx.value, trueLabel: 'Online'}),
                 width: 100,
@@ -472,6 +480,7 @@ export class EdgeRoutersPageService extends ListPageServiceClass {
                 key: 'createdAt',
                 field: 'createdAt',
                 label: 'Created At',
+                minWidth: 160,
                 valueFormatter: this.createdAtFormatter,
                 filterType: 'DATETIME',
                 filterPlaceholder: 'Any time',
@@ -493,6 +502,7 @@ export class EdgeRoutersPageService extends ListPageServiceClass {
                 key: 'jwt',
                 field: 'enrollmentJwt',
                 label: 'JWT',
+                minWidth: 120,
                 cell: TokenCellComponent,
                 // Routers enroll via JWT/re-enroll, not QR codes or re-issue (those are
                 // identity-only), so give the cell router-appropriate actions.

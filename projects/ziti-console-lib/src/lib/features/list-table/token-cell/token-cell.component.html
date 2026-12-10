@@ -4,7 +4,6 @@
     type="button"
     class="token-chip {{ status }}"
     [class.is-open]="open"
-    [class.is-action]="!hasMenu"
     (click)="onChipClick($event)"
     [attr.aria-haspopup]="hasMenu ? 'menu' : null"
     [attr.aria-expanded]="hasMenu ? open : null"
@@ -36,22 +35,49 @@
       }
     </div>
   }
-} @else if (canReissue) {
-  <button
-    type="button"
-    class="token-chip reissue"
-    (click)="runAction('reset-enrollment', $event)"
-    aria-label="Reissue enrollment"
-  >
-    <svg class="token-reissue-icon" viewBox="0 0 16 16" aria-hidden="true"
-         fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round">
-      <path d="M12.5 5A5 5 0 0 0 3.5 6.5"/>
-      <path d="M3.5 11A5 5 0 0 0 12.5 9.5"/>
-      <path d="M12.5 2.5V5H10"/>
-      <path d="M3.5 13.5V11H6"/>
+} @else if (isEnrolled) {
+  <!-- shared chip content, so the interactive and static variants stay identical -->
+  <ng-template #enrolledBody>
+    <svg class="token-enrolled-icon" viewBox="0 0 16 16" aria-hidden="true"
+         fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M3.5 8.5 6.5 11.5 12.5 4.5"/>
     </svg>
-    <span class="token-chip-label">Reissue</span>
-  </button>
+    <span class="token-chip-label">Enrolled</span>
+  </ng-template>
+
+  @if (enrolledHasActions) {
+    <button
+      #trigger
+      type="button"
+      class="token-chip enrolled"
+      [class.is-open]="open"
+      (click)="toggleMenu($event)"
+      aria-haspopup="menu"
+      [attr.aria-expanded]="open"
+      title="Enrolled"
+    >
+      <ng-container [ngTemplateOutlet]="enrolledBody"></ng-container>
+      <svg class="token-caret" viewBox="0 0 10 6" width="9" height="6" aria-hidden="true">
+        <path fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" d="M1 1.5 5 5 9 1.5"/>
+      </svg>
+    </button>
+
+    @if (open) {
+      <div class="token-menu" [ngStyle]="{ left: menuLeft + 'px', top: menuTop + 'px' }" (clickOutside)="closeMenu()">
+        @for (a of enrolledActions; track a.action) {
+          <button type="button" class="token-menu-item" (click)="runAction(a.action, $event)">
+            <span class="token-menu-icon {{ a.icon }}" aria-hidden="true"></span>
+            <span class="token-menu-label">{{ a.label }}</span>
+          </button>
+        }
+      </div>
+    }
+  } @else {
+    <!-- no actions: a plain status chip, not a button, so it reads as text and the cell click opens the row -->
+    <span class="token-chip enrolled" title="Enrolled">
+      <ng-container [ngTemplateOutlet]="enrolledBody"></ng-container>
+    </span>
+  }
 } @else {
   <span class="token-empty">&#8212;</span>
 }

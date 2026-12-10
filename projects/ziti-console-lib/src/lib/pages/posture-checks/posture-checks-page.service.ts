@@ -205,6 +205,7 @@ export class PostureChecksPageService extends ListPageServiceClass {
                 key: 'name',
                 field: 'name',
                 label: 'Name',
+                minWidth: 160,
                 filterType: 'TEXTINPUT',
                 ...hoverActionsCell({
                     menuItems: this.menuItems,
@@ -224,6 +225,7 @@ export class PostureChecksPageService extends ListPageServiceClass {
                 key: 'typeId',
                 field: 'typeId',
                 label: 'Type',
+                minWidth: 120,
                 filterType: 'SELECT',
                 filterPlaceholder: 'Any type',
                 filterOptions: [
@@ -244,6 +246,7 @@ export class PostureChecksPageService extends ListPageServiceClass {
                 key: 'details',
                 field: 'details',
                 label: 'Details',
+                minWidth: 120,
                 cellHtml: (row) => escapeHtml(this.detailsRenderer(row)),
                 onCellClick: openForm,
                 resizable: true,
@@ -253,6 +256,7 @@ export class PostureChecksPageService extends ListPageServiceClass {
                 key: 'createdAt',
                 field: 'createdAt',
                 label: 'Created At',
+                minWidth: Math.min(160, this.remToPx(10)),
                 valueFormatter: this.createdAtFormatter,
                 filterType: 'DATETIME',
                 filterPlaceholder: 'Any time',

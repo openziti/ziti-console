@@ -34,7 +34,7 @@ export class NameCellComponent {
 
     constructor(private router: Router) {}
 
-    get namePrefix(): {iconClass?: string; tooltip?: string} | null {
+    get namePrefix(): {iconClass?: string; tooltip?: string; iconColor?: string} | null {
         const fn = this.cellParams?.getNamePrefix;
         if (typeof fn !== 'function') {
             return null;
