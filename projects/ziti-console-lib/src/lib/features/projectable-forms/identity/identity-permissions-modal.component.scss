@@ -1,4 +1,8 @@
-:host { display: block; }
+:host {
+  display: block;
+  // Muted text stays at AA contrast: a step softer than --tableText, not --subText.
+  --pm-muted: color-mix(in srgb, var(--tableText) 78%, var(--navigation));
+}
 
 .pm {
   display: flex;
@@ -21,7 +25,7 @@
   padding: 1.25rem 1.5rem 0.875rem;
 
   h2 { margin: 0; font-size: 1.125rem; font-weight: 700; text-transform: none; color: var(--tableText); }
-  p { margin: 0.25rem 0 0; font-size: 0.8125rem; color: var(--subText); }
+  p { margin: 0.25rem 0 0; font-size: 0.8125rem; color: var(--pm-muted); }
 }
 
 .pm-close {
@@ -30,7 +34,7 @@
   width: 2rem;
   height: 2rem;
   padding: 0;
-  color: var(--subText);
+  color: var(--pm-muted);
   background: transparent;
   border: 0;
   border-radius: 0.45rem;
@@ -84,7 +88,7 @@ h3 { margin: 0; font-size: 0.8125rem; font-weight: 700; letter-spacing: 0.04em; 
   font-variant-numeric: tabular-nums;
   transition: background 0.15s ease, color 0.15s ease;
 
-  &.none { color: var(--subText); background: color-mix(in srgb, var(--tableText) 8%, var(--navigation)); }
+  &.none { color: var(--pm-muted); background: color-mix(in srgb, var(--tableText) 8%, var(--navigation)); }
 }
 
 .pm-titlerow { display: flex; align-items: center; flex-wrap: wrap; gap: 0.625rem; }
@@ -103,7 +107,7 @@ h3 { margin: 0; font-size: 0.8125rem; font-weight: 700; letter-spacing: 0.04em; 
   padding: 0 0.875rem;
   font-size: 0.8125rem;
   font-weight: 600;
-  color: var(--subText);
+  color: var(--pm-muted);
   background: var(--navigation);
   border: 1px solid var(--inputBorder);
   border-radius: 0.625rem;
@@ -140,7 +144,7 @@ h3 { margin: 0; font-size: 0.8125rem; font-weight: 700; letter-spacing: 0.04em; 
   outline: none !important;
   transition: box-shadow 0.15s ease, background 0.15s ease;
 
-  &::placeholder { color: var(--placeholder, var(--subText)); }
+  &::placeholder { color: var(--placeholder, var(--pm-muted)); }
   &:hover { box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--primaryColor) 40%, var(--inputBorder)) !important; }
   &:focus {
     background: var(--navigation) !important;
@@ -170,7 +174,7 @@ h3 { margin: 0; font-size: 0.8125rem; font-weight: 700; letter-spacing: 0.04em; 
   width: 1.5rem;
   height: 1.5rem;
   padding: 0;
-  color: var(--subText);
+  color: var(--pm-muted);
   background: transparent;
   border: 0;
   border-radius: 50%;
@@ -221,7 +225,7 @@ h3 { margin: 0; font-size: 0.8125rem; font-weight: 700; letter-spacing: 0.04em; 
   font-weight: 700;
   letter-spacing: 0.05em;
   text-transform: uppercase;
-  color: var(--subText);
+  color: var(--pm-muted);
   background: color-mix(in srgb, var(--tableText) 4%, var(--navigation));
 }
 
@@ -231,14 +235,14 @@ h3 { margin: 0; font-size: 0.8125rem; font-weight: 700; letter-spacing: 0.04em; 
   font-weight: 700;
   letter-spacing: 0.05em;
   text-transform: uppercase;
-  color: var(--subText);
+  color: var(--pm-muted);
   background: color-mix(in srgb, var(--tableText) 4%, var(--navigation));
   border-top: 1px solid var(--inputBorder);
 }
 
 .pm-res { display: flex; flex-direction: column; min-width: 0; }
 .pm-res-name { font-size: 0.875rem; font-weight: 600; color: var(--tableText); }
-code { font-family: var(--font-mono, ui-monospace, SFMono-Regular, Menlo, Consolas, monospace); font-size: 0.6875rem; color: var(--subText); }
+code { font-family: var(--font-mono, ui-monospace, SFMono-Regular, Menlo, Consolas, monospace); font-size: 0.6875rem; color: var(--pm-muted); }
 
 .pm-cell { display: flex; align-items: center; justify-content: center; margin: 0; cursor: pointer; text-transform: uppercase; }
 .pm-th .pm-cell { cursor: default; }
@@ -310,7 +314,7 @@ input[type='checkbox'] {
   font-weight: 700;
   line-height: 1.375rem;
   white-space: nowrap;
-  color: var(--subText);
+  color: var(--pm-muted);
   background: color-mix(in srgb, var(--tableText) 8%, var(--navigation));
   border-radius: 999px;
 
@@ -319,16 +323,16 @@ input[type='checkbox'] {
     background: color-mix(in srgb, var(--primaryColor) 12%, var(--navigation));
   }
   &.full {
-    color: color-mix(in srgb, var(--lt-positive, #16a34a) 75%, var(--tableText));
+    color: color-mix(in srgb, var(--lt-positive, #16a34a) 60%, var(--tableText));
     background: color-mix(in srgb, var(--lt-positive, #16a34a) 14%, var(--navigation));
   }
   &.custom {
-    color: color-mix(in srgb, var(--lt-warning, #f5a93d) 70%, var(--tableText));
+    color: color-mix(in srgb, var(--lt-warning, #f5a93d) 50%, var(--tableText));
     background: color-mix(in srgb, var(--lt-warning, #f5a93d) 18%, var(--navigation));
   }
 }
 
-.pm-empty { margin: 0.75rem 0; padding: 0 0.75rem; font-size: 0.8125rem; color: var(--subText); }
+.pm-empty { margin: 0.75rem 0; padding: 0 0.75rem; font-size: 0.8125rem; color: var(--pm-muted); }
 
 .pm-foot {
   display: flex;

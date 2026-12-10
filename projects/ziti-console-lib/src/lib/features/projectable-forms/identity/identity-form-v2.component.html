@@ -93,15 +93,15 @@
             @if (showPermissions) {
               <lib-form-section heading="Access level">
                 <div class="access-options" role="radiogroup" aria-label="Access level">
-                  <div class="access-option" role="radio" tabindex="0" [class.on]="accessLevel === 'admin'" [class.disabled]="useStrictReadonlyForm" [attr.aria-checked]="accessLevel === 'admin'" (click)="chooseAccess('admin')" (keydown.enter)="chooseAccess('admin')" (keydown.space)="$event.preventDefault(); chooseAccess('admin')">
+                  <div class="access-option" role="radio" [attr.tabindex]="useStrictReadonlyForm ? -1 : 0" [attr.aria-disabled]="useStrictReadonlyForm" [class.on]="accessLevel === 'admin'" [class.disabled]="useStrictReadonlyForm" [attr.aria-checked]="accessLevel === 'admin'" (click)="chooseAccess('admin')" (keydown.enter)="chooseAccess('admin')" (keydown.space)="$event.preventDefault(); chooseAccess('admin')">
                     <span class="access-radio"></span>
                     <span class="access-text"><span class="access-title">Full admin</span><span class="access-desc">Grant create, read, update, and delete access for all network resources.</span></span>
                   </div>
-                  <div class="access-option" role="radio" tabindex="0" [class.on]="accessLevel === 'readonly'" [class.disabled]="useStrictReadonlyForm" [attr.aria-checked]="accessLevel === 'readonly'" (click)="chooseAccess('readonly')" (keydown.enter)="chooseAccess('readonly')" (keydown.space)="$event.preventDefault(); chooseAccess('readonly')">
+                  <div class="access-option" role="radio" [attr.tabindex]="useStrictReadonlyForm ? -1 : 0" [attr.aria-disabled]="useStrictReadonlyForm" [class.on]="accessLevel === 'readonly'" [class.disabled]="useStrictReadonlyForm" [attr.aria-checked]="accessLevel === 'readonly'" (click)="chooseAccess('readonly')" (keydown.enter)="chooseAccess('readonly')" (keydown.space)="$event.preventDefault(); chooseAccess('readonly')">
                     <span class="access-radio"></span>
                     <span class="access-text"><span class="access-title">Read-only admin</span><span class="access-desc">Can view all network resources, but not allowed to make changes.</span></span>
                   </div>
-                  <div class="access-option" role="radio" tabindex="0" [class.on]="accessLevel === 'custom'" [class.disabled]="useStrictReadonlyForm" [attr.aria-checked]="accessLevel === 'custom'" (click)="chooseAccess('custom')" (keydown.enter)="chooseAccess('custom')" (keydown.space)="$event.preventDefault(); chooseAccess('custom')">
+                  <div class="access-option" role="radio" [attr.tabindex]="useStrictReadonlyForm ? -1 : 0" [attr.aria-disabled]="useStrictReadonlyForm" [class.on]="accessLevel === 'custom'" [class.disabled]="useStrictReadonlyForm" [attr.aria-checked]="accessLevel === 'custom'" (click)="chooseAccess('custom')" (keydown.enter)="chooseAccess('custom')" (keydown.space)="$event.preventDefault(); chooseAccess('custom')">
                     <span class="access-radio"></span>
                     <span class="access-text"><span class="access-title">Custom access</span><span class="access-desc">Grant specific resources and actions.</span></span>
                     @if (accessLevel === 'custom') {

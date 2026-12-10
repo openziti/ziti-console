@@ -195,3 +195,10 @@
 
   &:hover .access-edit-link { text-decoration: underline; }
 }
+
+// Keyboard focus ring for the access-level radios and the custom-access row.
+.radio-button-container:focus-visible,
+.access-edit-row:focus-visible {
+  outline: 0.125rem solid var(--primaryColor);
+  outline-offset: 0.125rem;
+}
