@@ -135,26 +135,57 @@
                   >
               }
             </lib-form-field-container>
-            <lib-form-field-container
-              [title]="'Admin'"
-              [layout]="'row'"
-              class="form-field-advanced is-admin-container"
-              >
-              <div class="config-item">
-                <div class="config-container toggle-container">
-                  <div class="config-container-label">IS ADMIN</div>
-                  <div
-                    (click)="toggleIsAdmin()"
-                    [ngClass]="{ on: formData.isAdmin, 'toggle-readonly': useStrictReadonlyForm }"
-                    class="toggle"
-                    >
-                    <span [hidden]="!formData.isAdmin" class="on-label">YES</span>
-                    <span [hidden]="formData.isAdmin" class="off-label">NO</span>
-                    <div class="switch"></div>
+            @if (!showPermissions) {
+              <lib-form-field-container
+                [title]="'Admin'"
+                [layout]="'row'"
+                class="form-field-advanced is-admin-container"
+                >
+                <div class="config-item">
+                  <div class="config-container toggle-container">
+                    <div class="config-container-label">IS ADMIN</div>
+                    <div
+                      (click)="toggleIsAdmin()"
+                      [ngClass]="{ on: formData.isAdmin, 'toggle-readonly': useStrictReadonlyForm }"
+                      class="toggle"
+                      >
+                      <span [hidden]="!formData.isAdmin" class="on-label">YES</span>
+                      <span [hidden]="formData.isAdmin" class="off-label">NO</span>
+                      <div class="switch"></div>
+                    </div>
                   </div>
                 </div>
-              </div>
-            </lib-form-field-container>
+              </lib-form-field-container>
+            }
+            @if (showPermissions) {
+              <lib-form-field-container
+                [title]="'Access level'"
+                class="form-field-advanced"
+                >
+                <div class="radio-group-container" role="radiogroup" aria-label="Access level" [class.radio-group-readonly]="useStrictReadonlyForm">
+                  <div class="radio-button-container" role="radio" [attr.tabindex]="useStrictReadonlyForm ? -1 : 0" [attr.aria-checked]="accessLevel === 'admin'" [attr.aria-disabled]="useStrictReadonlyForm" [ngClass]="{'selected': accessLevel === 'admin', 'toggle-readonly': useStrictReadonlyForm}" (click)="chooseAccess('admin')" (keydown.enter)="chooseAccess('admin')" (keydown.space)="$event.preventDefault(); chooseAccess('admin')">
+                    <div class="radio-button-circle"><div class="radio-button-inner-circle"></div></div>
+                    <span class="radio-button-label">Full admin</span>
+                  </div>
+                  <div class="radio-button-container" role="radio" [attr.tabindex]="useStrictReadonlyForm ? -1 : 0" [attr.aria-checked]="accessLevel === 'readonly'" [attr.aria-disabled]="useStrictReadonlyForm" [ngClass]="{'selected': accessLevel === 'readonly', 'toggle-readonly': useStrictReadonlyForm}" (click)="chooseAccess('readonly')" (keydown.enter)="chooseAccess('readonly')" (keydown.space)="$event.preventDefault(); chooseAccess('readonly')">
+                    <div class="radio-button-circle"><div class="radio-button-inner-circle"></div></div>
+                    <span class="radio-button-label">Read-only admin</span>
+                  </div>
+                  <div class="radio-button-container" role="radio" [attr.tabindex]="useStrictReadonlyForm ? -1 : 0" [attr.aria-checked]="accessLevel === 'custom'" [attr.aria-disabled]="useStrictReadonlyForm" [ngClass]="{'selected': accessLevel === 'custom', 'toggle-readonly': useStrictReadonlyForm}" (click)="chooseAccess('custom')" (keydown.enter)="chooseAccess('custom')" (keydown.space)="$event.preventDefault(); chooseAccess('custom')">
+                    <div class="radio-button-circle"><div class="radio-button-inner-circle"></div></div>
+                    <span class="radio-button-label">Custom access</span>
+                  </div>
+                </div>
+                @if (accessLevel === 'custom') {
+                  <div class="config-container config-container-clickable access-edit-row" role="button" [attr.tabindex]="useStrictReadonlyForm ? -1 : 0" [attr.aria-disabled]="useStrictReadonlyForm" (click)="!useStrictReadonlyForm && openCustomAccess()" (keydown.enter)="!useStrictReadonlyForm && openCustomAccess()" (keydown.space)="$event.preventDefault(); !useStrictReadonlyForm && openCustomAccess()">
+                    <span>{{customAccessCount}} / {{customAccessTotal}} resource types granted</span>
+                    @if (!useStrictReadonlyForm) {
+                      <span class="access-edit-link">EDIT</span>
+                    }
+                  </div>
+                }
+              </lib-form-field-container>
+            }
             <lib-form-field-container
               [title]="'Hosting Cost'"
               [title2]="'Precedence'"

@@ -1,0 +1,76 @@
+<div class="pm" role="dialog" aria-labelledby="pmTitle">
+  <header class="pm-head">
+    <div>
+      <div class="pm-titlerow">
+        <h2 id="pmTitle">Custom access</h2>
+        <span class="pm-count" [class.none]="granted === 0" [attr.aria-label]="granted + ' of ' + total + ' resource types granted'">{{granted}} / {{total}} granted</span>
+      </div>
+      <p>Grant specific resources and actions.</p>
+    </div>
+    <button type="button" class="pm-close" aria-label="Close" (click)="cancel()"></button>
+  </header>
+
+  <div class="pm-tools">
+    <div class="pm-find" [class.has-query]="query">
+      <input class="pm-search" type="text" placeholder="Search resource types" aria-label="Search resource types" [value]="query" (input)="query = $any($event.target).value" (keydown.escape)="clearQuery($event)" />
+      @if (query) {
+        <span class="pm-matches" aria-live="polite">{{matches}} of {{total}}</span>
+        <button type="button" class="pm-clear" aria-label="Clear search" (click)="clearQuery()"></button>
+      }
+    </div>
+    <button type="button" class="pm-link" (click)="setEverything(['read'])">Read everything</button>
+    <button type="button" class="pm-link clear" (click)="setEverything([])">Clear all</button>
+  </div>
+
+  <div class="pm-body">
+    <section class="pm-grants">
+      <div class="pm-table" role="table">
+        <div class="pm-row pm-th" role="row">
+          <span class="pm-res">Resource type</span>
+          <span class="pm-cell">All</span>
+          @for (action of actions; track action) {
+            <span class="pm-cell">{{action}}</span>
+          }
+        </div>
+        @for (group of visibleGroups; track group.label) {
+          <div class="pm-group" role="row">{{group.label}}</div>
+          @for (resource of group.resources; track resource.key) {
+            <div class="pm-row" role="row" [class.has]="allState(resource.key) !== 'none'">
+              <div class="pm-res">
+                <span class="pm-res-name">{{resource.label}}</span>
+                <code>{{resource.key}}</code>
+              </div>
+              <label class="pm-cell">
+                <input type="checkbox" [checked]="allState(resource.key) === 'all'" [indeterminate]="allState(resource.key) === 'some'" (change)="toggleAll(resource.key)" [attr.aria-label]="'All actions on ' + resource.label" />
+              </label>
+              @for (action of actions; track action) {
+                <label class="pm-cell">
+                  <input type="checkbox" [checked]="isOn(resource.key, action)" (change)="toggle(resource.key, action)" [attr.aria-label]="action + ' ' + resource.label" />
+                </label>
+              }
+            </div>
+          }
+        } @empty {
+          <p class="pm-empty">No resource types match.</p>
+        }
+      </div>
+    </section>
+
+    <aside class="pm-summary">
+      <h3>Permission summary</h3>
+      @for (item of summary; track item.label) {
+        <div class="pm-sum-row">
+          <span class="pm-sum-name">{{item.label}}</span>
+          <span class="pm-pill" [class.full]="item.grant === 'Full access'" [class.view]="item.grant === 'View only'" [class.custom]="item.grant !== 'Full access' && item.grant !== 'View only'">{{item.grant}}</span>
+        </div>
+      } @empty {
+        <p class="pm-empty">No access granted</p>
+      }
+    </aside>
+  </div>
+
+  <footer class="pm-foot">
+    <button type="button" class="pm-btn" (click)="cancel()">Cancel</button>
+    <button type="button" class="pm-btn primary" (click)="apply()">Apply</button>
+  </footer>
+</div>

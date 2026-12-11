@@ -38,6 +38,8 @@ import {ExtensionService} from "../../extendable/extensions-noop.service";
 import {ActivatedRoute, Router} from "@angular/router";
 import {Identity} from "../../../models/identity";
 import {Location} from "@angular/common";
+import {accessLevelOf, AccessLevel, grantedResourceCount, parsePermissions, PERMISSION_RESOURCES} from './identity-permissions';
+import {IdentityPermissionsModalComponent} from './identity-permissions-modal.component';
 import moment from "moment/moment";
 import {FilterObj} from "../../data-table/data-table-filter.service";
 import {ConfirmComponent} from "../../confirm/confirm.component";
@@ -388,6 +390,54 @@ export class IdentityFormComponent extends ProjectableForm implements OnInit, On
   get enrollmentTypeTitle() {
     return this.enrollmentType === 'CA' ? 'CERTIFICATE AUTHORITY' : (this.enrollmentType === 'updb' && !this.isEditing) ? 'UPDB USERNAME' : undefined;
   }
+  // Access level (ZAC only): Full admin, Read-only admin, or Custom access with a permissions[] list.
+  // Shared by the current and the new form; each draws its own UI over this logic and the same modal.
+  get showPermissions(): boolean {
+    return this.extService?.showPermissions === true;
+  }
+
+  get accessLevel(): AccessLevel {
+    return accessLevelOf(!!this.formData?.isAdmin, this.formData?.permissions);
+  }
+
+  get customAccessCount(): number {
+    return grantedResourceCount(parsePermissions(this.formData?.permissions).grants);
+  }
+
+  readonly customAccessTotal = PERMISSION_RESOURCES.length;
+
+  chooseAccess(level: 'admin' | 'readonly' | 'custom') {
+    if (this.useStrictReadonlyForm) {
+      return;
+    }
+    if (level === 'custom') {
+      this.openCustomAccess();
+      return;
+    }
+    this.formData.isAdmin = level === 'admin';
+    this.setPermissions(level === 'readonly' ? ['admin_readonly'] : []);
+  }
+
+  openCustomAccess() {
+    const current = this.accessLevel === 'custom' ? this.formData.permissions : [];
+    this.dialogForm.open(IdentityPermissionsModalComponent, {data: {permissions: current}, autoFocus: false})
+      .afterClosed().subscribe((permissions?: string[]) => {
+        if (permissions) {
+          this.formData.isAdmin = false;
+          this.setPermissions(permissions);
+        }
+      });
+  }
+
+  // An empty list is only written when it changes something, so controllers without permissions[] never get the field.
+  private setPermissions(permissions: string[]) {
+    if (permissions.length || (this.initData?.permissions || []).length) {
+      this.formData.permissions = permissions;
+    } else {
+      delete this.formData.permissions;
+    }
+  }
+
   get apiCallURL() {
     return this.settings.selectedEdgeController + '/edge/management/v1/identities' + (this.formData.id ? `/${this.formData.id}` : '');
   }
@@ -407,6 +457,13 @@ export class IdentityFormComponent extends ProjectableForm implements OnInit, On
     };
     if (!this.isEditing) {
       data.enrollment = this.formData.enrollment || {ott: true};
+    }
+    if (this.showPermissions) {
+      // the preview above shows an empty string for false; the real value is a boolean
+      data.isAdmin = !!this.formData?.isAdmin;
+      if (this.formData?.permissions?.length) {
+        data.permissions = this.formData.permissions;
+      }
     }
     return data;
   }

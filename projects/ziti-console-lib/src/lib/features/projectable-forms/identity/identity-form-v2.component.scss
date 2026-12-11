@@ -12,3 +12,67 @@
 
 .disable-identity-duration-container { gap: 0.5rem; }
 .disable-identity-datetime-inputs { gap: 0.5rem; }
+
+// Access level cards (ZAC): three radio-style options; the selected one is tinted and outlined.
+.access-options { display: flex; flex-direction: column; gap: 0.625rem; }
+
+.access-option {
+  display: flex;
+  align-items: center;
+  gap: 0.875rem;
+  padding: 0.875rem 1rem;
+  border: 1px solid var(--inputBorder);
+  border-radius: 0.625rem;
+  background: var(--navigation);
+  cursor: pointer;
+  transition: border-color 0.12s ease, background 0.12s ease;
+
+  &:hover:not(.disabled) { border-color: color-mix(in srgb, var(--primaryColor) 45%, var(--inputBorder)); }
+  &:focus-visible { outline: 0.125rem solid var(--primaryColor); outline-offset: 0.125rem; }
+  &.on {
+    border-color: var(--primaryColor);
+    background: color-mix(in srgb, var(--primaryColor) 8%, var(--navigation));
+    .access-radio { border-color: var(--primaryColor); &::after { transform: scale(1); } }
+  }
+  &.disabled { cursor: not-allowed; opacity: 0.65; }
+}
+
+.access-radio {
+  flex: none;
+  position: relative;
+  width: 1.25rem;
+  height: 1.25rem;
+  border: 2px solid var(--inputBorder);
+  border-radius: 50%;
+  box-sizing: border-box;
+
+  &::after {
+    content: '';
+    position: absolute;
+    inset: 0.1875rem;
+    border-radius: 50%;
+    background: var(--primaryColor);
+    transform: scale(0);
+    transition: transform 0.12s ease;
+  }
+}
+
+.access-text { display: flex; flex-direction: column; gap: 0.125rem; min-width: 0; flex: 1; }
+.access-title { font-size: 0.9375rem; font-weight: 700; color: var(--tableText); }
+.access-desc { font-size: 0.8125rem; color: var(--subText); }
+
+.access-edit {
+  flex: none;
+  height: 2rem;
+  padding: 0 0.75rem;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: var(--primaryColor);
+  background: var(--navigation);
+  border: 1px solid color-mix(in srgb, var(--primaryColor) 45%, var(--inputBorder));
+  border-radius: var(--radius-control, 0.45rem);
+  cursor: pointer;
+
+  &:hover:not(:disabled) { background: color-mix(in srgb, var(--primaryColor) 8%, var(--navigation)); }
+  &:focus-visible { outline: 0.125rem solid var(--primaryColor); outline-offset: 0.125rem; }
+}

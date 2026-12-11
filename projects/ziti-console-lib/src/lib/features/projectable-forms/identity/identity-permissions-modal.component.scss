@@ -1,0 +1,359 @@
+:host {
+  display: block;
+  // Muted text stays at AA contrast: a step softer than --tableText, not --subText.
+  --pm-muted: color-mix(in srgb, var(--tableText) 78%, var(--navigation));
+}
+
+.pm {
+  display: flex;
+  flex-direction: column;
+  width: min(60rem, 92vw);
+  max-height: 88vh;
+  color: var(--tableText);
+  background: var(--navigation);
+  border: 1px solid var(--inputBorder);
+  border-radius: 0.875rem;
+  box-shadow: 0 1.5rem 4rem var(--shadow, rgba(0, 0, 0, 0.3));
+  overflow: hidden;
+}
+
+.pm-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 1.25rem 1.5rem 0.875rem;
+
+  h2 { margin: 0; font-size: 1.125rem; font-weight: 700; text-transform: none; color: var(--tableText); }
+  p { margin: 0.25rem 0 0; font-size: 0.8125rem; color: var(--pm-muted); }
+}
+
+.pm-close {
+  position: relative;
+  flex: none;
+  width: 2rem;
+  height: 2rem;
+  padding: 0;
+  color: var(--pm-muted);
+  background: transparent;
+  border: 0;
+  border-radius: 0.45rem;
+  cursor: pointer;
+
+  &::before, &::after {
+    content: '';
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: 0.875rem;
+    height: 2px;
+    background: currentColor;
+    border-radius: 1px;
+    transform: translate(-50%, -50%) rotate(45deg);
+  }
+  &::after { transform: translate(-50%, -50%) rotate(-45deg); }
+  &:hover { color: var(--tableText); background: color-mix(in srgb, var(--tableText) 8%, transparent); }
+  &:focus-visible { outline: 0.125rem solid var(--primaryColor); }
+}
+
+.pm-body {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 16rem;
+  gap: 1.25rem;
+  align-items: start;
+  padding: 1.25rem 1.5rem;
+  overflow-y: auto;
+  min-height: 0;
+
+  @media (max-width: 820px) { grid-template-columns: 1fr; }
+}
+
+h3 { margin: 0; font-size: 0.8125rem; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; color: var(--tableText); }
+
+.pm-grants-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 0.75rem;
+}
+
+.pm-count {
+  padding: 0 0.625rem;
+  font-size: 0.75rem;
+  font-weight: 700;
+  line-height: 1.5rem;
+  color: var(--offWhite_ALWAYS, #fff);
+  background: var(--primaryColor);
+  border-radius: 999px;
+  font-variant-numeric: tabular-nums;
+  transition: background 0.15s ease, color 0.15s ease;
+
+  &.none { color: var(--pm-muted); background: color-mix(in srgb, var(--tableText) 8%, var(--navigation)); }
+}
+
+.pm-titlerow { display: flex; align-items: center; flex-wrap: wrap; gap: 0.625rem; }
+
+.pm-tools {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.625rem;
+  padding: 0.25rem 1.5rem 1rem;
+  border-bottom: 1px solid var(--inputBorder);
+}
+
+.pm-link {
+  height: 2.375rem;
+  padding: 0 0.875rem;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: var(--pm-muted);
+  background: var(--navigation);
+  border: 1px solid var(--inputBorder);
+  border-radius: 0.625rem;
+  cursor: pointer;
+  transition: color 0.12s ease, border-color 0.12s ease, background 0.12s ease;
+
+  &:first-of-type { margin-left: auto; }
+  &:hover { color: var(--primaryColor); border-color: var(--primaryColor); background: color-mix(in srgb, var(--primaryColor) 8%, var(--navigation)); }
+  &.clear:hover { color: var(--red); border-color: var(--red); background: color-mix(in srgb, var(--red) 8%, var(--navigation)); }
+  &:focus-visible { outline: 0.125rem solid var(--primaryColor); outline-offset: 0.125rem; }
+}
+
+.pm-find {
+  position: relative;
+  display: flex;
+  align-items: center;
+  flex: 0 1 26rem;
+  min-width: 12rem;
+}
+
+// !important because global input resets pin width, height and background on every input.
+.pm-search {
+  flex: 1;
+  min-width: 0;
+  width: 100% !important;
+  height: 2.375rem !important;
+  padding: 0 0.875rem !important;
+  font-size: 0.8125rem !important;
+  color: var(--tableText);
+  background: color-mix(in srgb, var(--tableText) 4%, var(--navigation)) !important;
+  border: 0 !important;
+  border-radius: 0.625rem !important;
+  box-shadow: inset 0 0 0 1px var(--inputBorder) !important;
+  outline: none !important;
+  transition: box-shadow 0.15s ease, background 0.15s ease;
+
+  &::placeholder { color: var(--placeholder, var(--pm-muted)); }
+  &:hover { box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--primaryColor) 40%, var(--inputBorder)) !important; }
+  &:focus {
+    background: var(--navigation) !important;
+    box-shadow: inset 0 0 0 1px var(--primaryColor), 0 0 0 3px color-mix(in srgb, var(--primaryColor) 18%, transparent) !important;
+  }
+}
+
+.pm-find.has-query .pm-search { padding-right: 6.5rem !important; }
+
+.pm-matches {
+  position: absolute;
+  right: 2.5rem;
+  padding: 0 0.5rem;
+  font-size: 0.72rem;
+  font-weight: 700;
+  line-height: 1.25rem;
+  font-variant-numeric: tabular-nums;
+  color: var(--primaryColor);
+  background: color-mix(in srgb, var(--primaryColor) 12%, var(--navigation));
+  border-radius: 999px;
+  pointer-events: none;
+}
+
+.pm-clear {
+  position: absolute;
+  right: 0.5rem;
+  width: 1.5rem;
+  height: 1.5rem;
+  padding: 0;
+  color: var(--pm-muted);
+  background: transparent;
+  border: 0;
+  border-radius: 50%;
+  cursor: pointer;
+
+  &::before, &::after {
+    content: '';
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: 0.6875rem;
+    height: 2px;
+    background: currentColor;
+    border-radius: 1px;
+    transform: translate(-50%, -50%) rotate(45deg);
+  }
+  &::after { transform: translate(-50%, -50%) rotate(-45deg); }
+  &:hover { color: var(--tableText); background: color-mix(in srgb, var(--tableText) 10%, transparent); }
+  &:focus-visible { outline: 0.125rem solid var(--primaryColor); }
+}
+
+.pm-table {
+  border: 1px solid var(--inputBorder);
+  border-radius: 0.625rem;
+  // clip (not hidden) keeps the sticky header row working while the corners stay rounded
+  overflow: clip;
+}
+
+.pm-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) repeat(5, 3.75rem);
+  align-items: center;
+  min-height: 2.875rem;
+  padding: 0 0.75rem;
+  border-top: 1px solid color-mix(in srgb, var(--inputBorder) 60%, transparent);
+
+  &.has { background: color-mix(in srgb, var(--primaryColor) 4%, transparent); }
+  &:hover:not(.pm-th) { background: color-mix(in srgb, var(--primaryColor) 8%, transparent); }
+}
+
+.pm-th {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  min-height: 2.5rem;
+  border-top: 0;
+  font-size: 0.6875rem;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--pm-muted);
+  background: color-mix(in srgb, var(--tableText) 4%, var(--navigation));
+}
+
+.pm-group {
+  padding: 0.5rem 0.75rem;
+  font-size: 0.6875rem;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--pm-muted);
+  background: color-mix(in srgb, var(--tableText) 4%, var(--navigation));
+  border-top: 1px solid var(--inputBorder);
+}
+
+.pm-res { display: flex; flex-direction: column; min-width: 0; }
+.pm-res-name { font-size: 0.875rem; font-weight: 600; color: var(--tableText); }
+code { font-family: var(--font-mono, ui-monospace, SFMono-Regular, Menlo, Consolas, monospace); font-size: 0.6875rem; color: var(--pm-muted); }
+
+.pm-cell { display: flex; align-items: center; justify-content: center; margin: 0; cursor: pointer; text-transform: uppercase; }
+.pm-th .pm-cell { cursor: default; }
+
+
+// Themed checkbox: primary fill with a drawn tick, or a dash when only some actions are granted.
+input[type='checkbox'] {
+  appearance: none;
+  -webkit-appearance: none;
+  width: 1.125rem;
+  height: 1.125rem;
+  margin: 0;
+  display: grid;
+  place-content: center;
+  background: var(--navigation) !important;
+  border: 1.5px solid var(--inputBorder);
+  border-radius: 0.3rem;
+  cursor: pointer;
+  transition: background 0.12s ease, border-color 0.12s ease;
+
+  --box: var(--primaryColor);
+  &:hover { border-color: var(--box); box-shadow: 0 0 0 3px color-mix(in srgb, var(--box) 16%, transparent); }
+  &:focus-visible { outline: 0.125rem solid var(--box); outline-offset: 0.125rem; }
+  &:checked, &:indeterminate { background: var(--box) !important; border-color: var(--box); }
+  &:checked::after {
+    content: '';
+    width: 0.3rem;
+    height: 0.55rem;
+    margin-top: -0.1rem;
+    border: solid var(--offWhite_ALWAYS, #fff);
+    border-width: 0 2px 2px 0;
+    transform: rotate(45deg);
+  }
+  &:indeterminate::after {
+    content: '';
+    width: 0.6rem;
+    height: 2px;
+    background: var(--offWhite_ALWAYS, #fff);
+    border-radius: 1px;
+  }
+}
+
+.pm-summary {
+  position: sticky;
+  top: 0;
+  align-self: start;
+  padding: 1rem;
+  border: 1px solid var(--inputBorder);
+  border-radius: 0.625rem;
+  background: color-mix(in srgb, var(--tableText) 3%, var(--navigation));
+}
+
+.pm-sum-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  padding: 0.5rem 0;
+  font-size: 0.8125rem;
+  border-top: 1px solid color-mix(in srgb, var(--inputBorder) 60%, transparent);
+
+  &:first-of-type { margin-top: 0.5rem; }
+}
+
+.pm-pill {
+  flex: none;
+  padding: 0 0.5rem;
+  font-size: 0.6875rem;
+  font-weight: 700;
+  line-height: 1.375rem;
+  white-space: nowrap;
+  color: var(--pm-muted);
+  background: color-mix(in srgb, var(--tableText) 8%, var(--navigation));
+  border-radius: 999px;
+
+  &.view {
+    color: color-mix(in srgb, var(--primaryColor) 80%, var(--tableText));
+    background: color-mix(in srgb, var(--primaryColor) 12%, var(--navigation));
+  }
+  &.full {
+    color: color-mix(in srgb, var(--lt-positive, #16a34a) 60%, var(--tableText));
+    background: color-mix(in srgb, var(--lt-positive, #16a34a) 14%, var(--navigation));
+  }
+  &.custom {
+    color: color-mix(in srgb, var(--lt-warning, #f5a93d) 50%, var(--tableText));
+    background: color-mix(in srgb, var(--lt-warning, #f5a93d) 18%, var(--navigation));
+  }
+}
+
+.pm-empty { margin: 0.75rem 0; padding: 0 0.75rem; font-size: 0.8125rem; color: var(--pm-muted); }
+
+.pm-foot {
+  display: flex;
+  justify-content: flex-end;
+  gap: 0.75rem;
+  padding: 1rem 1.5rem;
+  border-top: 1px solid var(--inputBorder);
+}
+
+.pm-btn {
+  height: 2.25rem;
+  padding: 0 1.25rem;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: var(--tableText);
+  background: var(--navigation);
+  border: 1px solid var(--inputBorder);
+  border-radius: var(--inputBorderRadius);
+  cursor: pointer;
+
+  &:hover { color: var(--primaryColor); border-color: var(--primaryColor); }
+  &:focus-visible { outline: 0.125rem solid var(--primaryColor); outline-offset: 0.125rem; }
+  &.primary { color: var(--offWhite_ALWAYS, #fff); background: var(--primaryColor); border-color: var(--primaryColor); &:hover { filter: brightness(1.08); } }
+}

@@ -44,6 +44,8 @@ export interface ExtensionService {
   consoleActionTriggered?: EventEmitter<any>;
   disabledComponents?: any[];
   showApiCalls?: boolean;
+  // true where the identity form can edit the permissions[] list (ZAC); undefined elsewhere
+  showPermissions?: boolean;
   useDeleteSplitButton?: boolean;
   emitEvent?<TData, TResult>(event: ExtensionEvent<TData, TResult>): Promise<TResult | undefined>;
   extendOnInit(): void;
@@ -67,6 +69,7 @@ export class ExtensionsNoopService implements ExtensionService {
   closeAfterSave = true;
   moreActions = [];
   disabledComponents = [];
+  showPermissions = true;
 
   constructor() { }
 
