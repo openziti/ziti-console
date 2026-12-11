@@ -79,7 +79,7 @@
     color: var(--subText);
     background: var(--navigation);
     background-image: none;
-    border: 1px solid var(--inputBorder);
+    border: 1px solid var(--nf-border-strong, var(--inputBorder));
     border-radius: var(--radius-control, 0.45rem);
     box-sizing: border-box;
 
@@ -114,7 +114,7 @@
   cursor: pointer;
   color: var(--tableText);
   background: var(--navigation);
-  border: 1px solid var(--inputBorder);
+  border: 1px solid var(--nf-border-strong, var(--inputBorder));
   border-radius: var(--inputBorderRadius);
   transition: border-color 0.12s ease, color 0.12s ease, background 0.12s ease;
 

@@ -9,7 +9,7 @@
   font-weight: 500 !important;
   color: var(--tableText);
   background-color: var(--navigation) !important;
-  border: 1px solid var(--inputBorder) !important;
+  border: 1px solid var(--nf-border-strong, var(--inputBorder)) !important;
   border-radius: var(--radius-control, 0.45rem) !important;
   box-sizing: border-box;
 
@@ -36,7 +36,7 @@
   .select2-container .select2-selection--multiple {
     min-height: 2.375rem;
     background: var(--navigation);
-    border: 1px solid var(--inputBorder);
+    border: 1px solid var(--nf-border-strong, var(--inputBorder));
     border-radius: var(--radius-control, 0.45rem);
     overflow: visible;
   }
@@ -139,7 +139,7 @@
     width: 100%;
     margin-top: 0.25rem;
     background: var(--navigation);
-    border: 1px solid var(--inputBorder) !important;
+    border: 1px solid var(--nf-border-strong, var(--inputBorder)) !important;
     border-radius: var(--radius-control, 0.45rem);
     box-shadow: 0 0.5rem 1.5rem var(--shadow, rgba(0, 0, 0, 0.12));
     color: var(--tableText);
@@ -249,7 +249,7 @@
       font-size: 0.875rem;
       font-weight: 500;
       background: var(--navigation);
-      border: 1px solid var(--inputBorder);
+      border: 1px solid var(--nf-border-strong, var(--inputBorder));
       border-radius: var(--radius-control, 0.45rem);
       box-sizing: border-box;
     }
@@ -302,7 +302,7 @@
     text-transform: none;
     color: var(--btn-tone);
     background: color-mix(in srgb, var(--tableText) 3.5%, var(--navigation));
-    border: 1px solid var(--inputBorder);
+    border: 1px solid var(--nf-border-strong, var(--inputBorder));
     border-radius: var(--inputBorderRadius);
     box-shadow: none;
     filter: none;
