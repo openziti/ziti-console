@@ -208,16 +208,19 @@ export class ServiceFormService {
             if (this.associatedServicePoliciesTotal > 5) {
                 let roleAttributes = cloneDeep(this.formData.roleAttributes);
 
+                // Raw '#'/'@' in the filter value; it is URL-encoded once downstream.
+                // Pre-encoding as '%23'/'%40' double-encoded and emptied the policy list.
                 roleAttributes = map(roleAttributes, (attribute) => {
-                    return ('%23' + attribute);
+                    return ('#' + attribute);
                 });
-                roleAttributes.push('%40' + this.formData.id);
+                roleAttributes.push('@' + this.formData.id);
                 let urlParam = '';
                 roleAttributes.forEach((param, index) => {
                     if (index > 0) {
                         urlParam += ',';
                     }
-                    urlParam += param
+                    // encode for the href only; raw '#'/'@' would corrupt the query string
+                    urlParam += encodeURIComponent(param);
                 });
                 const searchFilter = {
                     columnId: 'serviceRoles',
@@ -229,7 +232,8 @@ export class ServiceFormService {
                 localStorage.setItem('search_filters', JSON.stringify([searchFilter]));
                 this.associatedServicePolicies.push({
                     name: 'view all results ',
-                    href: '/service-policies?serviceRoles=' + urlParam,
+                    // f. prefix so the list page's filter service restores this on load
+                    href: '/service-policies?f.serviceRoles=' + urlParam,
                     linkClass: 'preview-more-results',
                     //iconClass: 'icon-open',
                     skipSort: true

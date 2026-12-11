@@ -501,7 +501,9 @@ export class DataTableComponent implements OnChanges, OnInit {
           value += ', ';
         }
         label += ((this.appendAttributeHash ? '#' : '') + attr);
-        value += ((this.appendAttributeHash ? '%23' : '') + attr);
+        // Emit the raw '#'; it is URL-encoded once downstream. Pre-encoding as '%23'
+        // double-encoded to '%2523', so the filter never matched the stored "#name".
+        value += ((this.appendAttributeHash ? '#' : '') + attr);
       });
     } else {
       this.selectedRoleAttributes = [];
@@ -515,7 +517,8 @@ export class DataTableComponent implements OnChanges, OnInit {
           value += ', ';
         }
         label += '@' + attr;
-        value += '%40' + attrIdMap[attr];
+        // Raw '@' for the same reason as the '#' role case above.
+        value += '@' + attrIdMap[attr];
       });
     }
     const filterObj: FilterObj = {
