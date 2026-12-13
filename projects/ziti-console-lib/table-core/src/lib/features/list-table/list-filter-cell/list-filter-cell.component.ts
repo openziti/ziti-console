@@ -366,7 +366,10 @@ export class ListFilterCellComponent implements OnInit, OnDestroy {
         this.filterService.updateFilter({
             filterName: this.column.label,
             columnId: this.field,
-            value: [encodeURIComponent(start.toISOString()), encodeURIComponent(end.toISOString())],
+            // Raw ISO strings: the controller query-builder percent-encodes the whole
+            // filter expression once (getUrlFilter); encoding here too left the ":" in
+            // "datetime(...)" double-encoded and unparsable server-side.
+            value: [start.toISOString(), end.toISOString()],
             label: opt.label,
             type: 'DATETIME',
         });
@@ -399,7 +402,7 @@ export class ListFilterCellComponent implements OnInit, OnDestroy {
         this.filterService.updateFilter({
             filterName: this.column.label,
             columnId: this.field,
-            value: [encodeURIComponent(start.toISOString()), encodeURIComponent(end.toISOString())],
+            value: [start.toISOString(), end.toISOString()],
             label: `${start.format('M/D/YY')} – ${end.format('M/D/YY')}`,
             type: 'DATETIME',
         });
