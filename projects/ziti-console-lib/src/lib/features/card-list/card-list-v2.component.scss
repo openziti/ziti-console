@@ -1,0 +1,157 @@
+@use '../projectable-forms/form-shell/form-shell';
+
+:host {
+  display: block;
+  width: 100%;
+}
+
+// Header: back chip, breadcrumb and a large title over a soft brand glow.
+// Header and cards share one centred column, so the back pill lines up with the cards' right edge.
+.stype-content {
+  width: fit-content;
+  max-width: 100%;
+  margin: 0 auto;
+  padding: 0 1.5rem 3rem;
+  box-sizing: border-box;
+}
+
+.stype-header {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1rem;
+  padding: 1.5rem 0 2rem;
+  text-align: center;
+}
+
+.stype-bar {
+  display: flex;
+  justify-content: flex-end;
+  width: 100%;
+}
+
+.stype-back {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  height: 2.25rem;
+  padding: 0 0.75rem 0 0.625rem;
+  font: inherit;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: var(--tableText);
+  background: var(--navigation);
+  border: 1px solid var(--inputBorder);
+  border-radius: 999px;
+  cursor: pointer;
+  transition: color 0.12s ease, border-color 0.12s ease;
+
+  &:hover,
+  &:focus-visible {
+    color: var(--primaryColor);
+    border-color: var(--primaryColor);
+    outline: none;
+  }
+}
+
+.stype-heading {
+  margin: 0;
+  font-size: 2.25rem;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  color: var(--tableText);
+
+  span { color: var(--primaryColor); }
+}
+
+.stype-grid {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 1.25rem;
+}
+
+.stype-tile {
+  position: relative;
+  width: 21rem;
+  max-width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.625rem;
+  padding: 1.5rem;
+  text-align: left;
+  font: inherit;
+  color: var(--tableText);
+  background: var(--navigation);
+  border: 1px solid var(--inputBorder);
+  border-radius: 0.875rem;
+  cursor: pointer;
+  transition: border-color 0.12s ease, box-shadow 0.12s ease, transform 0.12s ease;
+
+  &:hover,
+  &:focus-visible {
+    border-color: var(--primaryColor);
+    box-shadow: 0 0.5rem 1.5rem color-mix(in srgb, var(--primaryColor) 16%, transparent);
+    transform: translateY(-0.125rem);
+    outline: none;
+  }
+
+  &:hover .stype-cta,
+  &:focus-visible .stype-cta {
+    gap: 0.75rem;
+  }
+}
+
+// Tunnel emblem with its name plate, drawn in the primary colour; the plate lettering stays white.
+.stype-icon {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 3.5rem;
+  height: 3.5rem;
+  margin-bottom: 0.25rem;
+  background: color-mix(in srgb, var(--primaryColor) 10%, var(--navigation));
+  border: 1px solid color-mix(in srgb, var(--primaryColor) 28%, var(--inputBorder));
+  border-radius: 0.75rem;
+}
+
+.stype-art {
+  display: block;
+  width: auto;
+  height: 2.25rem;
+}
+
+.stype-art--simple {
+  .st0 { fill: var(--primaryColor); }
+  .st1 { fill: var(--primaryColor); opacity: 0.3; }
+  .st2 { fill: var(--offWhite_ALWAYS, #fff); }
+}
+
+.stype-art--advanced {
+  .st0 { fill: var(--primaryColor); }
+  .st1 { fill: var(--primaryColor); opacity: 0.3; }
+  .st2 { fill: none; stroke: var(--primaryColor); stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; stroke-miterlimit: 10; }
+  .st3 { fill: var(--offWhite_ALWAYS, #fff); }
+}
+
+.stype-title {
+  font-size: 1.25rem;
+  font-weight: 700;
+}
+
+.stype-summary {
+  font-size: 0.875rem;
+  line-height: 1.5;
+}
+
+.stype-cta {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin-top: auto;
+  font-size: 0.875rem;
+  font-weight: 700;
+  color: var(--primaryColor);
+  transition: gap 0.12s ease;
+}

@@ -1,0 +1,159 @@
+<div class="projectable-form-wrapper form-shell-wrapper simple-service-wrapper"
+  (keyup.enter)="save($event)"
+  (keyup.escape)="closeModal(true, false, 'cards', $event)"
+  tabindex="0"
+  [class.projectable-form-hidden]="!dataInit"
+  >
+  <div class="form-shell-top">
+    <lib-form-page-header
+      [backLabel]="isEdit ? 'Back to Services' : 'Back to service types'"
+      [heading]="isEdit ? 'Edit simple service' : 'Create a simple service'"
+      [name]="isEdit ? serviceApiData.name : ''"
+      (back)="headerActionRequested({name: 'close'})"
+      >
+      @if (!useStrictReadonlyForm) {
+        @for (action of headerMoreActions; track action.name) {
+          <button type="button" class="hdr-btn" (click)="headerActionRequested(action)">{{action.label}}</button>
+        }
+      }
+      @if (!useStrictReadonlyForm) {
+        @if (saveMenuActions.length > 1) {
+          <lib-multi-action-button
+            [actions]="saveMenuActions"
+            (actionRequested)="onSaveMenuAction($event)"
+          ></lib-multi-action-button>
+        } @else {
+          <button type="button" class="hdr-save" [class.disabled]="formPermissionSaveDisabled" [attr.title]="formPermissionSaveTooltip || null" (click)="!formPermissionSaveDisabled && headerActionRequested({name: 'save'})">Save</button>
+        }
+      }
+    </lib-form-page-header>
+  </div>
+  <div class="form-shell-container projectable-form-container" #formContainer>
+    @if (showForm) {
+      <div class="form-shell-page form-shell-grid">
+        <div class="form-shell-main">
+          <lib-form-section>
+            <lib-form-row label="Service Name" [badge]="useStrictReadonlyForm ? '' : 'required'" forId="simpleServiceName" [error]="errors.name ? 'Name is required' : ''">
+              <input
+                id="simpleServiceName"
+                class="form-field-input"
+                placeholder="Name this service"
+                autofocus
+                #nameFieldInput
+                [ngClass]="{error: errors.name}"
+                [attr.aria-invalid]="!!errors.name"
+                [(ngModel)]="serviceApiData.name"
+                (keyup)="serviceNameChanged($event)"
+                (change)="validateServiceName()"
+                [disabled]="useStrictReadonlyForm"
+                />
+            </lib-form-row>
+            <lib-form-row label="Service Attributes" [badge]="useStrictReadonlyForm ? '' : 'optional'">
+              <lib-token-combo
+                [maxVisibleChips]="3"
+                allowCustom
+                chipOptions
+                keepChosenVisible
+                [filterSuggestionsLocally]="true"
+                [searchDelay]="0"
+                [ngModel]="serviceTokens.tokens"
+                (ngModelChange)="serviceTokens.change($event)"
+                [suggestions]="serviceTokens.suggestions"
+                [normalizeToken]="serviceTokens.normalize"
+                [toneFor]="serviceTokens.tone"
+                [disabled]="useStrictReadonlyForm"
+                placeholder="Add attributes to group services"
+              ></lib-token-combo>
+            </lib-form-row>
+          </lib-form-section>
+          <lib-form-section heading="Accessing configuration">
+            <p class="simple-service-hint">How will client applications use this service? Specify an address and port, or use the "SDK Only" toggle for an application embedded configuration.</p>
+            @if (canReadRelated('identities')) {
+              <lib-form-row label="What identities can access this service?" [error]="errors.dialIdentities ? 'Select at least one identity attribute' : ''">
+                <lib-token-combo
+                [maxVisibleChips]="3"
+                allowCustom
+                chipOptions
+                keepChosenVisible
+                [filterSuggestionsLocally]="true"
+                [searchDelay]="250"
+                [ngModel]="dialTokens"
+                (ngModelChange)="onDialTokensChange($event)"
+                [suggestions]="identitySuggestions"
+                (search)="getIdentityNamedAttributes($event)"
+                [normalizeToken]="normalizeAttribute"
+                [toneFor]="attributeTone"
+                [disabled]="useStrictReadonlyForm"
+                placeholder="Select identity attributes to grant access"
+              ></lib-token-combo>
+              </lib-form-row>
+            }
+            <div class="ss-sub">How will the service be accessed?</div>
+            <div class="ss-grid ss-grid--access">
+              <lib-form-row label="SDK Only">
+                <lib-form-segmented ariaLabel="SDK Only" [options]="yesNo" [value]="!!sdkOnlyDial" [disabled]="useStrictReadonlyForm" (valueChange)="toggleSdkOnlyDial()"></lib-form-segmented>
+              </lib-form-row>
+              <lib-form-row label="Address" forId="HowTo" hint="Accessing hostnames must include a '.'" [error]="errors.interceptAddressFormat ? 'Accessing address must include a \'.\'' : ''" [class.ss-off]="sdkOnlyDial">
+                <input class="form-field-input" id="HowTo" type="text" maxlength="100" data-i18n="EgHost" (change)="validateInterceptAddress()" [ngClass]="{error: errors.interceptAddress}" [placeholder]="sdkOnlyDial ? '' : 'e.g. myservice.ziti'" [disabled]="sdkOnlyDial" [ngModel]="sdkOnlyDial ? '' : interceptConfigApiData.data.addresses[0]" (ngModelChange)="sdkOnlyDial ? '' : interceptConfigApiData.data.addresses[0] = $event"/>
+              </lib-form-row>
+              <lib-form-row label="Port" forId="HowToPort" [class.ss-off]="sdkOnlyDial">
+                <input class="form-field-input" id="HowToPort" type="number" maxlength="10" (change)="validateInterceptPort()" [ngClass]="{error: errors.interceptPort}" [placeholder]="sdkOnlyDial ? '' : 443" [disabled]="sdkOnlyDial" (keyup)="interceptPortChanged($event)" [ngModel]="sdkOnlyDial ? '' : interceptPort" (ngModelChange)="sdkOnlyDial ? '' : interceptPort = $event"/>
+              </lib-form-row>
+            </div>
+          </lib-form-section>
+          <lib-form-section heading="Hosting configuration">
+            <p class="simple-service-hint">Where should traffic for this service be sent? Specify a protocol, address, and port, or use the "SDK Only" toggle for an application embedded configuration.</p>
+            @if (canReadRelated('identities')) {
+              <lib-form-row label="What identities can host this service?" [error]="errors.bindIdentities ? 'Select at least one identity attribute' : ''">
+                <lib-token-combo
+                [maxVisibleChips]="3"
+                allowCustom
+                chipOptions
+                keepChosenVisible
+                [filterSuggestionsLocally]="true"
+                [searchDelay]="250"
+                [ngModel]="bindTokens"
+                (ngModelChange)="onBindTokensChange($event)"
+                [suggestions]="identitySuggestions"
+                (search)="getIdentityNamedAttributes($event)"
+                [normalizeToken]="normalizeAttribute"
+                [toneFor]="attributeTone"
+                [disabled]="useStrictReadonlyForm"
+                placeholder="Select identity attributes"
+              ></lib-token-combo>
+              </lib-form-row>
+            }
+            <div class="ss-sub">Where should traffic be sent?</div>
+            <div class="ss-grid ss-grid--host">
+              <lib-form-row label="SDK Only">
+                <lib-form-segmented ariaLabel="SDK Only" [options]="yesNo" [value]="!!sdkOnlyBind" [disabled]="useStrictReadonlyForm" (valueChange)="toggleSdkOnlyBind()"></lib-form-segmented>
+              </lib-form-row>
+              <lib-form-row label="Protocol" forId="HostedProtocol" [class.ss-off]="sdkOnlyBind">
+                <select class="form-field-dropdown" id="HostedProtocol" [disabled]="sdkOnlyBind" (change)="hostProtocolsChanged($event)" [ngModel]="sdkOnlyBind ? '' : hostProtocol" (ngModelChange)="sdkOnlyBind ? '' : hostProtocol = $event">
+                  <option value="tcp">TCP</option>
+                  <option value="udp" >UDP</option>
+                  <option value="both" >TCP/UDP</option>
+                </select>
+              </lib-form-row>
+              <lib-form-row label="Address" forId="HostedHost" [class.ss-off]="sdkOnlyBind">
+                <input class="form-field-input" id="HostedHost" type="text" maxlength="100" data-i18n="EgHost" (change)="validateHostAddress()" [ngClass]="{error: errors.hostAddress}" [placeholder]="sdkOnlyBind ? '' : 'e.g. myservice.ziti'" [disabled]="sdkOnlyBind" [ngModel]="sdkOnlyBind ? '' : hostConfigApiData.data.address" (ngModelChange)="sdkOnlyBind ? '' : hostConfigApiData.data.address = $event"/>
+              </lib-form-row>
+              <lib-form-row label="Port" forId="HostedPort" [class.ss-off]="sdkOnlyBind">
+                <input class="form-field-input" id="HostedPort" type="number" maxlength="10" (change)="validateHostPort()" [ngClass]="{error: errors.hostPort}" [placeholder]="sdkOnlyBind ? '' : 443" [disabled]="sdkOnlyBind" [ngModel]="sdkOnlyBind ? '' : hostConfigApiData.data.port" (ngModelChange)="sdkOnlyBind ? '' : hostConfigApiData.data.port = $event"/>
+              </lib-form-row>
+            </div>
+          </lib-form-section>
+        </div>
+        <aside class="form-shell-aside">
+          <lib-form-summary
+            [rows]="summaryRows"
+            [isNew]="!isEdit"
+          ></lib-form-summary>
+        </aside>
+      </div>
+    }
+  </div>
+</div>
+@if (isLoading || !dataInit) {
+  <lib-loading-indicator [isLoading]="isLoading || !dataInit"></lib-loading-indicator>
+}

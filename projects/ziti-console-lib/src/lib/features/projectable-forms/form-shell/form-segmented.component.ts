@@ -5,6 +5,11 @@ export interface FormSegment {
   label: string;
 }
 
+export const YES_NO_SEGMENTS: FormSegment[] = [
+  {value: false, label: 'No'},
+  {value: true, label: 'Yes'},
+];
+
 @Component({
     selector: 'lib-form-segmented',
     templateUrl: './form-segmented.component.html',

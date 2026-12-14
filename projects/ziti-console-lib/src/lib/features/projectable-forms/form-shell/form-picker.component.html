@@ -1,0 +1,32 @@
+<div class="fp" (keydown)="onKeydown($event)">
+  <button type="button" class="fp-trigger" [class.is-open]="open" [disabled]="disabled" aria-haspopup="listbox" [attr.aria-expanded]="open" [attr.aria-label]="ariaLabel || null" (click)="toggle()">
+    <span class="fp-value" [class.is-placeholder]="!selected">{{ selected ? selected[optionLabel] : placeholder }}</span>
+    @if (showClear && selected && !disabled) {
+      <span class="fp-clear" role="button" tabindex="-1" aria-label="Clear selection" (click)="clear($event)">×</span>
+    }
+    <svg class="fp-chevron" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6" /></svg>
+  </button>
+  @if (open) {
+    <div class="fp-backdrop" (click)="close()"></div>
+    <div class="fp-menu">
+      <input #search class="fp-search" type="text" [placeholder]="searchPlaceholder" [attr.aria-label]="searchPlaceholder" [ngModel]="filterText" (ngModelChange)="onFilter($event)" />
+      <ul class="fp-list" role="listbox">
+        @if (loading) {
+          <li class="fp-empty">Loading…</li>
+        } @else if (!shown.length) {
+          <li class="fp-empty">No matches</li>
+        }
+        @for (option of shown; track option[optionValue]; let i = $index) {
+          <li>
+            <button type="button" role="option" class="fp-option" [class.is-active]="i === active" [class.is-selected]="option[optionValue] === value" [attr.aria-selected]="option[optionValue] === value" (mouseenter)="active = i" (click)="select(option)">
+              <span class="fp-option-label">{{ option[optionLabel] }}</span>
+              @if (option[optionValue] === value) {
+                <svg class="fp-check" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5" /></svg>
+              }
+            </button>
+          </li>
+        }
+      </ul>
+    </div>
+  }
+</div>

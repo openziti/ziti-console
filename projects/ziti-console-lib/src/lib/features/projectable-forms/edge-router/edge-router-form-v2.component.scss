@@ -1,0 +1,20 @@
+@use '../form-shell/form-shell';
+@use '../form-shell/form-controls';
+
+// Domain name and advertise address: same inset and height, text and copy icon on one centre line
+.config-container.has-copy {
+  box-sizing: border-box;
+  height: auto;
+  min-height: 2.375rem;
+  padding: 0.5rem 0.75rem 0.5rem 1rem;
+  border-radius: var(--radius-control, 0.45rem);
+
+  .config-container-label {
+    height: auto;
+    padding: 0;
+    margin: 0;
+    line-height: 1.4;
+    text-align: left;
+    overflow-wrap: anywhere;
+  }
+}
