@@ -345,7 +345,7 @@ export class ListFilterCellComponent implements OnInit, OnDestroy {
         this.filterService.updateFilter({
             filterName: this.column.label,
             columnId: this.field,
-            value: [encodeURIComponent(start.toISOString()), encodeURIComponent(end.toISOString())],
+            value: [start.toISOString(), end.toISOString()],
             label: opt.label,
             type: 'DATETIME',
         });
@@ -378,7 +378,7 @@ export class ListFilterCellComponent implements OnInit, OnDestroy {
         this.filterService.updateFilter({
             filterName: this.column.label,
             columnId: this.field,
-            value: [encodeURIComponent(start.toISOString()), encodeURIComponent(end.toISOString())],
+            value: [start.toISOString(), end.toISOString()],
             label: `${start.format('M/D/YY')} – ${end.format('M/D/YY')}`,
             type: 'DATETIME',
         });
