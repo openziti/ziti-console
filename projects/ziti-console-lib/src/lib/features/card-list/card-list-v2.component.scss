@@ -103,7 +103,7 @@
   }
 }
 
-// Tunnel emblem with its name plate, drawn in the primary colour; the plate lettering stays white.
+// Solid service-type glyph in the primary colour.
 .stype-icon {
   display: grid;
   place-items: center;
@@ -119,21 +119,10 @@
 .stype-art {
   display: block;
   width: auto;
-  height: 2.25rem;
+  height: 1.75rem;
+  fill: var(--primaryColor);
 }
 
-.stype-art--simple {
-  .st0 { fill: var(--primaryColor); }
-  .st1 { fill: var(--primaryColor); opacity: 0.3; }
-  .st2 { fill: var(--offWhite_ALWAYS, #fff); }
-}
-
-.stype-art--advanced {
-  .st0 { fill: var(--primaryColor); }
-  .st1 { fill: var(--primaryColor); opacity: 0.3; }
-  .st2 { fill: none; stroke: var(--primaryColor); stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; stroke-miterlimit: 10; }
-  .st3 { fill: var(--offWhite_ALWAYS, #fff); }
-}
 
 .stype-title {
   font-size: 1.25rem;
