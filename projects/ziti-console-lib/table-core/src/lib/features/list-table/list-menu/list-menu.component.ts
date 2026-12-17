@@ -1,4 +1,4 @@
-import {Component, EventEmitter, Input, Output} from '@angular/core';
+import {AfterViewChecked, Component, ElementRef, EventEmitter, Input, Output} from '@angular/core';
 import {CommonModule} from '@angular/common';
 import {SafeHtml} from '@angular/platform-browser';
 import {ClickOutsideDirective} from '../click-outside.directive';
@@ -40,7 +40,7 @@ export interface ListMenuItem {
     standalone: true,
     imports: [CommonModule, ClickOutsideDirective],
 })
-export class ListMenuComponent {
+export class ListMenuComponent implements AfterViewChecked {
     /** Whether the menu is rendered. */
     @Input() open = false;
     /** Rows to render. */
@@ -56,6 +56,20 @@ export class ListMenuComponent {
     @Output() itemClick = new EventEmitter<{item: ListMenuItem; event: MouseEvent}>();
     /** Emitted when the user clicks outside the open menu. */
     @Output() closed = new EventEmitter<Event>();
+
+    constructor(private host: ElementRef<HTMLElement>) {}
+
+    // keep the fixed menu fully inside the viewport (flips up near the bottom edge)
+    ngAfterViewChecked(): void {
+        const el = this.host.nativeElement.querySelector<HTMLElement>('.lt-menu');
+        if (!this.open || !el) {
+            return;
+        }
+        const margin = 8;
+        const {width, height} = el.getBoundingClientRect();
+        el.style.top = `${Math.max(margin, Math.min(this.top, window.innerHeight - height - margin))}px`;
+        el.style.left = `${Math.max(margin, Math.min(this.left, window.innerWidth - width - margin))}px`;
+    }
 
     onItem(item: ListMenuItem, event: MouseEvent): void {
         if (item.disabled) {
