@@ -31,12 +31,12 @@
               "projects/app-ziti-console/src/assets",
               {
                 "glob": "**/*",
-                "input": "./node_modules/ziti-console-lib/assets/",
+                "input": "./dist/ziti-console-lib/assets/",
                 "output": "/assets"
               },
               {
                 "glob": "**/*",
-                "input": "./node_modules/ziti-console-lib/html/",
+                "input": "./dist/ziti-console-lib/html/",
                 "output": "/assets/pages"
               }
             ],
@@ -208,12 +208,12 @@
               "projects/app-ziti-console/src/assets",
               {
                 "glob": "**/*",
-                "input": "./node_modules/ziti-console-lib/assets/",
+                "input": "./dist/ziti-console-lib/assets/",
                 "output": "/assets"
               },
               {
                 "glob": "**/*",
-                "input": "./node_modules/ziti-console-lib/html/",
+                "input": "./dist/ziti-console-lib/html/",
                 "output": "/assets/pages"
               }
             ],
@@ -354,12 +354,12 @@
             "assets": [
               {
                 "glob": "**/*",
-                "input": "./node_modules/ziti-console-lib/assets/fonts/",
+                "input": "./dist/ziti-console-lib/assets/fonts/",
                 "output": "/assets/fonts"
               },
               {
                 "glob": "favicon.ico",
-                "input": "./node_modules/ziti-console-lib/assets/icons/",
+                "input": "./dist/ziti-console-lib/assets/icons/",
                 "output": "/assets/icons"
               }
             ],
@@ -420,7 +420,7 @@
             "assets": [
               {
                 "glob": "**/*",
-                "input": "./node_modules/ziti-console-lib/assets/",
+                "input": "./dist/ziti-console-lib/assets/",
                 "output": "/assets"
               }
             ],
