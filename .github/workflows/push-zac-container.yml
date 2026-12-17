@@ -2,14 +2,22 @@ name: Deploy Node ZAC Container
 
 on:
   workflow_dispatch:
+    inputs:
+      tag:
+        description: app-ziti-console release tag to build and push (defaults to the current ref)
+        required: false
+  # pushLatestDocker.sh also pushes ":latest", so run only for full releases.
+  # "created" fired for pre-releases too; "released" excludes them.
   release:
-    types: [created]
+    types: [released]
 jobs:
   build:
     runs-on: ubuntu-latest
-    if: startsWith(github.event.release.name, 'app-ziti-console-v')
+    if: ${{ github.event_name == 'workflow_dispatch' || (startsWith(github.event.release.name, 'app-ziti-console-v') && github.event.release.prerelease == false) }}
     steps:
       - uses: actions/checkout@v3
+        with:
+          ref: ${{ github.event.release.tag_name || inputs.tag || github.ref }}
       - name: Login to Docker Hub
         uses: docker/login-action@v1
         with:
