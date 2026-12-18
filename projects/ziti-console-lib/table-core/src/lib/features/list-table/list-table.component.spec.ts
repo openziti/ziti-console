@@ -742,4 +742,62 @@ describe('ListTableComponent', () => {
             expect(component.gridTemplate(0)).toBe(['120px', flex(), flex()].join(' '));
         });
     });
+
+    describe('filter overflow split', () => {
+        const fcols = (): ListColumn[] => [
+            {key: 'a', label: 'A', filterType: 'SELECT'},
+            {key: 'b', label: 'B', filterType: 'SELECT'},
+            {key: 'c', label: 'C', filterType: 'SELECT'},
+        ];
+        const keys = (list: ListColumn[]): string[] => list.map((c) => c.key);
+
+        // Build the left toolbar row with stubbed sibling widths; the zone's own width is never counted.
+        function layout(opts: {width: number; search?: number; clear?: number}): void {
+            const left = document.createElement('div');
+            Object.defineProperty(left, 'clientWidth', {value: opts.width, configurable: true});
+            const child = (w: number): HTMLElement => {
+                const el = document.createElement('div');
+                el.getBoundingClientRect = (() => ({width: w})) as any;
+                return el;
+            };
+            if (opts.search != null) {
+                left.appendChild(child(opts.search));
+            }
+            const zone = child(0);
+            left.appendChild(zone);
+            if (opts.clear != null) {
+                left.appendChild(child(opts.clear));
+            }
+            component.filterZone = {nativeElement: zone} as any;
+        }
+
+        beforeEach(() => {
+            init({columns: fcols()});
+            (component as any).filterWidths = new Map([['a', 100], ['b', 100], ['c', 100]]);
+        });
+
+        it('keeps every filter inline when the row has room', () => {
+            // budget 400 - search 50 - gap 8 = 342 >= 3 filters (316), so nothing overflows
+            layout({width: 400, search: 50});
+            (component as any).applyFilterSplit();
+            expect(keys(component.visibleFilterColumns)).toEqual(['a', 'b', 'c']);
+            expect(component.overflowFilterColumns).toEqual([]);
+        });
+
+        it('subtracts the Clear filters button from the budget, overflowing filters that no longer fit', () => {
+            // same row and filters, but the Clear filters button now shares the row and is counted
+            layout({width: 400, search: 50, clear: 80});
+            (component as any).applyFilterSplit();
+            expect(keys(component.visibleFilterColumns)).toEqual(['a']);
+            expect(keys(component.overflowFilterColumns)).toEqual(['b', 'c']);
+        });
+
+        it('overflows inactive filters before an active one so the active filter stays visible', () => {
+            component.activeFilters = [{columnId: 'b'}] as any;
+            layout({width: 308, search: 50});
+            (component as any).applyFilterSplit();
+            expect(keys(component.visibleFilterColumns)).toEqual(['b']);
+            expect(keys(component.overflowFilterColumns)).toEqual(['a', 'c']);
+        });
+    });
 });
