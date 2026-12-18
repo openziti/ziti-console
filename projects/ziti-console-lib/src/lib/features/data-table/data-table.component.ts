@@ -445,8 +445,8 @@ export class DataTableComponent implements OnChanges, OnInit {
         label = 'Last Day';
         break;
     }
-    const startDateRange = encodeURIComponent(startDate.toISOString());
-    const endDateRange = encodeURIComponent(endDate.toISOString());
+    const startDateRange = startDate.toISOString();
+    const endDateRange = endDate.toISOString();
     this.columnFilters[this.dateTimeColumn] = [startDateRange, endDateRange];
 
     if (closeCalendar) {
