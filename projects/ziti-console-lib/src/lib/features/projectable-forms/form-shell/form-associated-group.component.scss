@@ -82,6 +82,34 @@
   white-space: nowrap;
 }
 
+.fll-name { flex: 1 1 auto; }
+
+// !important because the global button reset paints every <button> dark.
+.fll-remove {
+  flex: none;
+  display: inline-flex !important;
+  align-items: center;
+  justify-content: center;
+  width: 1.5rem !important;
+  height: 1.5rem !important;
+  min-width: 0 !important;
+  margin: 0 0 0 0.5rem !important;
+  padding: 0 !important;
+  font-size: 1.125rem;
+  line-height: 1;
+  color: var(--subText) !important;
+  background: transparent !important;
+  border: 0 !important;
+  border-radius: var(--radius-control, 0.45rem) !important;
+  cursor: pointer;
+
+  &:hover, &:focus-visible {
+    color: var(--red) !important;
+    background: color-mix(in srgb, var(--red) 10%, transparent) !important;
+    outline: none;
+  }
+}
+
 .fll-link {
   padding: 0;
   border: 0;

@@ -1,0 +1,94 @@
+<div class="projectable-form-wrapper form-shell-wrapper"
+  (keyup.enter)="save($event)"
+  (keyup.escape)="closeModal(false)"
+  tabindex="0"
+  >
+  <div class="form-shell-top">
+    <lib-form-page-header
+      backLabel="Back to Terminators"
+      [heading]="formData.id ? 'Terminator Details' : 'Create Terminator'"
+      [name]="formData.id ? (initData?.name || formData.name) : ''"
+      (back)="headerActionRequested({name: 'close'})"
+      >
+      <lib-form-segmented ariaLabel="Form view" [options]="viewOptions" [value]="formView" (valueChange)="formView = $event"></lib-form-segmented>
+      @if (!useStrictReadonlyForm) {
+        @for (action of headerMoreActions; track action.name) {
+          <button type="button" class="hdr-btn" (click)="headerActionRequested(action)">{{action.label}}</button>
+        }
+      }
+      @if (!useStrictReadonlyForm) {
+        @if (saveMenuActions.length > 1) {
+          <lib-multi-action-button
+            [actions]="saveMenuActions"
+            (actionRequested)="onSaveMenuAction($event)"
+          ></lib-multi-action-button>
+        } @else {
+          <button type="button" class="hdr-save" [class.disabled]="svc.saveDisabled || formDataInvalid || formPermissionSaveDisabled" [attr.title]="(formPermissionSaveDisabled ? formPermissionSaveTooltip : null) || null" (click)="!(svc.saveDisabled || formDataInvalid || formPermissionSaveDisabled) && headerActionRequested({name: 'save'})">Save</button>
+        }
+      }
+    </lib-form-page-header>
+  </div>
+  <div class="form-shell-container projectable-form-container">
+    <div class="form-shell-page form-shell-grid" [hidden]="formView !== 'simple'">
+      <div class="form-shell-main">
+        <lib-form-section heading="Target">
+              <lib-form-row label="Service" forId="terminatorService">
+                <input id="terminatorService" class="form-field-input read-only" [disabled]="true" [(ngModel)]="selectedServiceNamedAttribute"/>
+              </lib-form-row>
+              <lib-form-row label="Router" forId="terminatorRouter">
+                <input id="terminatorRouter" class="form-field-input read-only" [disabled]="true" [(ngModel)]="selectedRouterNamedAttribute"/>
+              </lib-form-row>
+              <lib-form-row label="Identity" forId="terminatorIdentity">
+                <input id="terminatorIdentity" class="form-field-input read-only" [disabled]="true" [(ngModel)]="selectedIdentityNamedAttribute"/>
+              </lib-form-row>
+        </lib-form-section>
+        <lib-form-section heading="Hosting">
+              <lib-form-row label="Address" forId="terminatorAddress">
+                <input id="terminatorAddress" class="form-field-input read-only" [disabled]="true" [(ngModel)]="formData.address"/>
+              </lib-form-row>
+          <div class="form-shell-pair">
+              <lib-form-row label="Binding" forId="terminatorBinding">
+                <input id="terminatorBinding" class="form-field-input read-only" [disabled]="true" [(ngModel)]="formData.binding"/>
+              </lib-form-row>
+              <lib-form-row label="Identity Secret" forId="terminatorSecret">
+                <input id="terminatorSecret" class="form-field-input read-only" [disabled]="true" [(ngModel)]="formData.identitySecret"/>
+              </lib-form-row>
+          </div>
+          <div class="form-shell-pair">
+              <lib-form-row label="Hosting Cost" forId="terminatorCost">
+                <input id="terminatorCost" class="form-field-input read-only" type="number" [disabled]="true" [(ngModel)]="formData.cost"/>
+              </lib-form-row>
+            <lib-form-row label="Precedence" forId="hostingPrecedence">
+              <select
+                [(ngModel)]="formData.precedence"
+                [disabled]="true"
+                id="hostingPrecedence"
+                class="form-field-dropdown read-only"
+                >
+                <option value="default">Default</option>
+                <option value="required">Required</option>
+                <option value="failed">Failed</option>
+              </select>
+            </lib-form-row>
+          </div>
+        </lib-form-section>
+      </div>
+      <aside class="form-shell-aside">
+        <lib-form-summary
+          [rows]="summaryRows"
+          [isNew]="!formData.id"
+        ></lib-form-summary>
+      </aside>
+    </div>
+    @if (formView === 'raw') {
+      <div class="form-shell-page">
+        @if (formData) {
+          <lib-json-view [(data)]="formData" [readOnly]="useStrictReadonlyForm"></lib-json-view>
+        }
+      </div>
+    }
+  </div>
+</div>
+@if (isLoading) {
+  <lib-loading-indicator [isLoading]="isLoading"></lib-loading-indicator>
+}

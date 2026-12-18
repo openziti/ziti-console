@@ -1,0 +1,31 @@
+<div class="projectable-form-wrapper form-shell-wrapper" tabindex="0">
+    <div class="stype-content">
+    <header class="stype-header">
+        <div class="stype-bar">
+            <button type="button" class="stype-back" aria-label="Back to Services" (click)="back()">
+                <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6" /></svg>
+                Services
+            </button>
+        </div>
+        <h1 class="stype-heading">Create a <span>service</span></h1>
+    </header>
+    <div class="stype-grid" role="list">
+            @for (option of options; track option.id) {
+                <button type="button" class="stype-tile" role="listitem" [id]="option.id + 'ServiceCard'" (click)="cardSelected(option.id)">
+                    @if (option.id === 'simple') {
+                        <span class="stype-icon"><svg class="stype-art" viewBox="0 0 512 512" aria-hidden="true" focusable="false"><path d="M224.3-2.5c19.8-11.4 44.2-11.4 64 0L464.2 99c19.8 11.4 32 32.6 32 55.4l0 203c0 22.9-12.2 44-32 55.4L288.3 514.5c-19.8 11.4-44.2 11.4-64 0L48.5 413c-19.8-11.4-32-32.6-32-55.4l0-203c0-22.9 12.2-44 32-55.4L224.3-2.5zm207.8 360l0-166.1-143.8 83 0 166.1 143.8-83z"/></svg></span>
+                    } @else {
+                        <span class="stype-icon"><svg class="stype-art" viewBox="0 0 512 512" aria-hidden="true" focusable="false"><path d="M284-1.3c-17.3-10-38.7-10-56 0L143.8 47.3c-17.3 10-28 28.5-28 48.5l0 101.9-88.3 51c-17.3 10-28 28.5-28 48.5l0 97.3c0 20 10.7 38.5 28 48.5l84.3 48.6c17.3 10 38.7 10 56 0l88.3-51 88.3 51c17.3 10 38.7 10 56 0L484.5 443c17.3-10 28-28.5 28-48.5l0-97.3c0-20-10.7-38.5-28-48.5l-88.3-51 0-101.9c0-20-10.7-38.5-28-48.5L284-1.3zM232 292.6l0 106.5-88.3 51c-1.2 .7-2.6 1.1-4 1.1l0-105.3 92.3-53.3zm231.4 .6c.7 1.2 1.1 2.6 1.1 4l0 97.3c0 2.9-1.5 5.5-4 6.9l-84.3 48.6c-1.2 .7-2.6 1.1-4 1.1l0-105.3 91.2-52.6zM348.3 95.8l0 101.9-92.3 53.3 0-106.5 91.2-52.6c.7 1.2 1.1 2.6 1.1 4z"/></svg></span>
+                    }
+                    <span class="stype-title">{{option.title}}</span>
+                    <span class="stype-summary">{{option.summary}}</span>
+                    <span class="stype-cta">
+                        Create {{option.title.toLowerCase()}} service
+                        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" /></svg>
+                    </span>
+                </button>
+            }
+            <ng-content></ng-content>
+    </div>
+    </div>
+</div>

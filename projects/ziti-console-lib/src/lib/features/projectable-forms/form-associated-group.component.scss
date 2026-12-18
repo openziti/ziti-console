@@ -1,0 +1,15 @@
+
+.fll-remove {
+  flex: none;
+  width: 1.25rem;
+  height: 1.25rem;
+  margin-left: 0.5rem;
+  line-height: 1;
+  color: var(--subText);
+  background: transparent;
+  border: 0;
+  border-radius: 50%;
+  cursor: pointer;
+
+  &:hover { color: var(--red); }
+}

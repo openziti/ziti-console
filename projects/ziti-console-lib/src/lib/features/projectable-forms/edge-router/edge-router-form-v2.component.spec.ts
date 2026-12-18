@@ -1,0 +1,38 @@
+import {EdgeRouterFormV2Component} from './edge-router-form-v2.component';
+
+describe('EdgeRouterFormV2Component summary rows', () => {
+    const build = (formData: any, initData: any) => {
+        // only the fields the summary reads are set, so the form is built without its injected services
+        const form: any = Object.create(EdgeRouterFormV2Component.prototype);
+        Object.defineProperty(form, 'formData', {value: formData});
+        Object.assign(form, {initData});
+        return form;
+    };
+    const saved = {id: 'r1', name: 'er', roleAttributes: ['a'], isTunnelerEnabled: true, noTraversal: false, tags: {env: 'dev'}};
+    const row = (form: any, label: string) => form.summaryRows.find((r) => r.label === label);
+
+    it('carries the saved value next to the live one so the summary can flag changes', () => {
+        const form = build({...saved, name: 'er2', isTunnelerEnabled: false}, saved);
+        expect(row(form, 'Name')).toEqual(jasmine.objectContaining({value: 'er2', saved: 'er'}));
+        expect(row(form, 'Tunneler')).toEqual(jasmine.objectContaining({value: 'No', saved: 'Yes'}));
+        expect(row(form, 'Traversal').value).toBe('Yes');
+    });
+
+    it('lists attributes and tags as chip lists against the saved ones', () => {
+        const form = build({...saved, roleAttributes: ['a', 'b'], tags: {}}, saved);
+        expect(row(form, 'Attributes').list).toEqual(['#a', '#b']);
+        expect(row(form, 'Attributes').savedList).toEqual(['#a']);
+        expect(row(form, 'Custom Tags').savedList).toEqual(['env: dev']);
+    });
+
+    it('has nothing saved to compare with on a new router', () => {
+        const form = build({name: 'new'}, {});
+        expect(row(form, 'Name').saved).toBeUndefined();
+        expect(row(form, 'Attributes').savedList).toBeUndefined();
+    });
+
+    it('reuses the same rows array until something changes', () => {
+        const form = build({...saved}, saved);
+        expect(form.summaryRows).toBe(form.summaryRows);
+    });
+});

@@ -1,0 +1,286 @@
+<div class="projectable-form-wrapper form-shell-wrapper"
+  (keyup.escape)="closeModal(false)"
+  tabindex="0"
+  >
+  <div class="form-shell-top">
+    <lib-form-page-header
+      backLabel="Back to JWT Signers"
+      [heading]="formData.id ? 'Edit JWT signer' : 'Create JWT signer'"
+      [name]="formData.id ? (initData?.name || formData.name) : ''"
+      (back)="headerActionRequested({name: 'close'})"
+      >
+      <lib-form-segmented ariaLabel="Form view" [options]="viewOptions" [value]="formView" (valueChange)="formView = $event"></lib-form-segmented>
+      @if (!useStrictReadonlyForm) {
+        @for (action of headerMoreActions; track action.name) {
+          <button type="button" class="hdr-btn" (click)="headerActionRequested(action)">{{action.label}}</button>
+        }
+      }
+      @if (!useStrictReadonlyForm) {
+        @if (saveMenuActions.length > 1) {
+          <lib-multi-action-button
+            [actions]="saveMenuActions"
+            (actionRequested)="onSaveMenuAction($event)"
+          ></lib-multi-action-button>
+        } @else {
+          <button type="button" class="hdr-save" [class.disabled]="svc.saveDisabled || formDataInvalid || formPermissionSaveDisabled" [attr.title]="formPermissionSaveTooltip || null" (click)="!(svc.saveDisabled || formDataInvalid || formPermissionSaveDisabled) && headerActionRequested({name: 'save'})">Save</button>
+        }
+      }
+    </lib-form-page-header>
+  </div>
+  <div class="form-shell-container projectable-form-container" #scrollContainer #formContainer>
+    @if (formView === 'simple') {
+      <div class="form-shell-page form-shell-grid">
+        <div class="form-shell-main">
+          <lib-form-section>
+            <lib-form-row label="JWT Signer Name" [badge]="useStrictReadonlyForm ? '' : 'required'" forId="jwtSignerName" [error]="errors['name'] ? 'Name is required' : ''">
+              <input id="jwtSignerName" class="form-field-input" placeholder="Name this JWT Signer" [ngClass]="{error: errors['name']}" [attr.aria-invalid]="!!errors['name']" [(ngModel)]="formData.name" #nameFieldInput [disabled]="useStrictReadonlyForm" />
+            </lib-form-row>
+            <lib-form-row label="Issuer" [badge]="useStrictReadonlyForm ? '' : 'required'" forId="jwtIssuer" hint="The &quot;issuer&quot; field on the JWT Signer must match the &quot;iss&quot; field on the JWT" [error]="errors['issuer'] ? 'Issuer is required' : ''">
+              <input id="jwtIssuer" class="form-field-input" placeholder="Enter issuer" [ngClass]="{error: errors['issuer']}" [(ngModel)]="formData.issuer" [disabled]="useStrictReadonlyForm" />
+            </lib-form-row>
+            <lib-form-row label="Audience" forId="jwtAudience" hint="The expected &quot;aud&quot; (audience) field on the JWT">
+              <input id="jwtAudience" class="form-field-input" placeholder="Enter audience" [(ngModel)]="formData.audience" [disabled]="useStrictReadonlyForm" />
+            </lib-form-row>
+            <div class="form-shell-pair">
+              <lib-form-row label="Claims Property" forId="jwtClaimsProperty" hint="The field on the JWT for mapping to an identity. Matches the identity's id or externalId if &quot;Use External Id&quot; is set to true. Defaults to &quot;sub&quot;">
+                <input id="jwtClaimsProperty" class="form-field-input" placeholder="Enter claims property" [(ngModel)]="formData.claimsProperty" (keyup)="checkExternalIdToggle()" [ngClass]="{error: errors['claimsProperty']}" [disabled]="useStrictReadonlyForm" />
+              </lib-form-row>
+              <lib-form-row label="External ID" hint="If enabled, will match the &quot;claimsProperty&quot; to an identity's &quot;externalId&quot; field. If false, it will match to the identity's id field.">
+                <lib-form-segmented ariaLabel="Use External ID" [options]="yesNo" [value]="!!(formData.useExternalId)" [disabled]="useStrictReadonlyForm" (valueChange)="toggleUseExternalId()"></lib-form-segmented>
+              </lib-form-row>
+            </div>
+          </lib-form-section>
+          <lib-form-section>
+            <lib-form-row label="Client ID" forId="jwtClientId" hint="The client id to use when authenticating to the IDP">
+              <input id="jwtClientId" class="form-field-input" placeholder="Enter client ID" [(ngModel)]="formData.clientId" [disabled]="useStrictReadonlyForm" />
+            </lib-form-row>
+            <lib-form-row label="External Auth Url" forId="jwtExternalAuthUrl" hint="The URL that users are directed to, to obtain a JWT">
+              <input id="jwtExternalAuthUrl" class="form-field-input" placeholder="Enter external auth URL" [(ngModel)]="formData.externalAuthUrl" [disabled]="useStrictReadonlyForm" />
+            </lib-form-row>
+            <lib-form-row label="Scopes" hint="Enter as a comma or space seperated list of claims/permissions">
+              <lib-chips-input
+                (keyup)="scopesOnKeyup($event)"
+                [(ngModel)]="formData.scopes"
+                [allowDuplicate]="false"
+                placeholder="Enter scopes"
+                [addOnBlur]="true"
+                separator=","
+                [disabled]="useStrictReadonlyForm"
+              ></lib-chips-input>
+            </lib-form-row>
+          </lib-form-section>
+          @if (showAutoEnrollment) {
+            <lib-form-section heading="Auto Enrollment">
+              <button type="button" class="hdr-btn help-btn" (click)="showAutoEnrollHelp()">Click for more information</button>
+              <div class="form-shell-pair">
+                <lib-form-row label="Auto-Enroll to Cert">
+                  <lib-form-segmented ariaLabel="Auto-Enroll to Cert" [options]="yesNo" [value]="!!(formData.enrollToCertEnabled)" [disabled]="useStrictReadonlyForm" (valueChange)="toggleEnrollToCertEnabled()"></lib-form-segmented>
+                </lib-form-row>
+                <lib-form-row label="Auto-Enroll to Token">
+                  <lib-form-segmented ariaLabel="Auto-Enroll to Token" [options]="yesNo" [value]="!!(formData.enrollToTokenEnabled)" [disabled]="useStrictReadonlyForm" (valueChange)="toggleEnrollToTokenEnabled()"></lib-form-segmented>
+                </lib-form-row>
+              </div>
+            </lib-form-section>
+          }
+          <button type="button" class="more-link" [attr.aria-expanded]="showMore" (click)="showMore = !showMore; showMoreChanged(showMore)">
+            <svg [class.open]="showMore" aria-hidden="true" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6" /></svg>
+            Show More Options
+          </button>
+          <div class="form-shell-main" [hidden]="!showMore">
+            @if (showTokenType) {
+              <lib-form-section>
+                <lib-form-row label="Target Token Type" [badge]="useStrictReadonlyForm ? '' : 'required'" forId="jwtTargetToken" hint="The target token type. Can be either Access or ID">
+                  <select [(ngModel)]="targetToken" id="jwtTargetToken" class="form-field-dropdown" [disabled]="useStrictReadonlyForm">
+                    <option value="ACCESS">Access</option>
+                    <option value="ID">ID</option>
+                  </select>
+                </lib-form-row>
+              </lib-form-section>
+            }
+            @if (showAutoEnrollment) {
+              <lib-form-section heading="Auto Enrollment Options">
+                <lib-form-row label="Enrollment Auth Policy" hint="The authentication policy assigned to identities created through auto-enrollment. Defaults to the &quot;default&quot; policy.">
+                  <select [(ngModel)]="enrollAuthPolicyId" class="form-field-dropdown" [disabled]="useStrictReadonlyForm">
+                    <option value="">Select an Authentication Policy</option>
+                    @for (policy of authPolicies; track policy.id) {
+                      <option [value]="policy.id">{{ policy.name }}</option>
+                    }
+                  </select>
+                </lib-form-row>
+                <div class="form-shell-pair">
+                  <lib-form-row label="Name Claims Selector" forId="jwtNameClaims" hint="The claims JSON pointer selector or top level property used for the name of enrolling identities. Defaults to /sub">
+                    <input id="jwtNameClaims" class="form-field-input" placeholder="Enter name claims selector" [(ngModel)]="formData.enrollNameClaimsSelector" [disabled]="useStrictReadonlyForm" />
+                  </lib-form-row>
+                  <lib-form-row label="Attribute Claims Selector" forId="jwtAttrClaims" hint="The claims JSON pointer selector or top level property used for the attributes of enrolling identities.">
+                    <input id="jwtAttrClaims" class="form-field-input" placeholder="Enter attribute claims selector" [(ngModel)]="formData.enrollAttributeClaimsSelector" [disabled]="useStrictReadonlyForm" />
+                  </lib-form-row>
+                </div>
+              </lib-form-section>
+            }
+            <lib-form-section heading="Verify OIDC Authentication">
+              <div #oidcVerification class="oidc-verify" [class.oidc-error]="!oidcVerified && oidcErrorMessageDetail" [class.oidc-ok]="oidcVerified">
+                <lib-form-row label="Callback URL" hint="This URL must be added to the list of allowed callback URLs in your OAuth provider configuration">
+                  <div class="api-url-row">
+                    <input class="form-field-input" readonly [value]="callbackURL" (click)="copyCallbackURL()" />
+                    <div class="url-copy icon-copy copy-text" (click)="copyCallbackURL()"></div>
+                  </div>
+                </lib-form-row>
+                @if (!useStrictReadonlyForm) {
+                  <div class="oidc-actions">
+                    <button type="button" class="hdr-save" [class.oidc-verified]="oidcVerified" (click)="testOIDCAuthentication()">
+                      {{oidcVerified ? 'Verified' : 'Authenticate' }}
+                      @if (oauthLoading) {
+                        <span class="oidc-spinner"></span>
+                      }
+                    </button>
+                  </div>
+                }
+                @if (oidcErrorMessageDetail) {
+                  <div class="oidc-error-message-container">
+                    <code class="oidc-error-message-source">{{oidcErrorMessageSource}}: </code>
+                    <code class="oidc-error-message-detail">{{oidcErrorMessageDetail}}</code>
+                    @if (oidcErrorMessageDetail2) {
+                      <code class="oidc-error-message-detail2">{{oidcErrorMessageDetail2}}</code>
+                    }
+                    @if (oidcErrorMessageDetail3) {
+                      <code class="oidc-error-message-detail2">{{oidcErrorMessageDetail3}}</code>
+                    }
+                  </div>
+                }
+                @if (oidcAuthTokenClaims) {
+                  <lib-form-row label="OAuth Token Claims">
+                    <lib-json-view [showLineNumbers]="false" [(data)]="oidcAuthTokenClaims" [readOnly]="useStrictReadonlyForm"></lib-json-view>
+                  </lib-form-row>
+                }
+              </div>
+            </lib-form-section>
+            <lib-form-section>
+              <lib-form-row label="Custom Tags" [badge]="'optional'">
+                <lib-custom-tags [(tags)]="formData.tags" [readOnly]="useStrictReadonlyForm"></lib-custom-tags>
+              </lib-form-row>
+            </lib-form-section>
+          </div>
+        </div>
+        <aside class="form-shell-aside">
+          <lib-form-section heading="Verification">
+            <lib-form-row label="Verification Method" [badge]="useStrictReadonlyForm ? '' : 'required'">
+              <lib-form-segmented ariaLabel="Verification method" [options]="signatureOptions" [value]="signatureMethod" [disabled]="useStrictReadonlyForm" (valueChange)="selectSignatureMethod($event)"></lib-form-segmented>
+            </lib-form-row>
+            @if (signatureMethod === 'JWKS_ENDPOINT') {
+              <lib-form-row label="JWKS Endpoint" forId="jwtJwksEndpoint">
+                <input id="jwtJwksEndpoint" class="form-field-input" placeholder="Enter endpoint URL" [(ngModel)]="formData.jwksEndpoint" [ngClass]="{error: errors['jwksEndpoint']}" [disabled]="useStrictReadonlyForm" />
+              </lib-form-row>
+            }
+            @if (signatureMethod === 'CERT_PEM') {
+              <lib-form-row label="PEM" forId="jwtCertPem" [error]="errors['certPem'] ? 'PEM is required' : ''">
+                <textarea id="jwtCertPem" class="form-field-input pem-input" placeholder="Paste pem contents or select file" [(ngModel)]="formData.certPem" [ngClass]="{error: errors['certPem']}" [disabled]="useStrictReadonlyForm"></textarea>
+                <div class="pem-actions">
+                  <button type="button" class="hdr-btn" [class.toggle-readonly]="useStrictReadonlyForm" [disabled]="useStrictReadonlyForm" (click)="!useStrictReadonlyForm && openFileSelect($event)">
+                    Select File
+                    @if (fileSelectOpening) {
+                      <span class="oidc-spinner"></span>
+                    }
+                  </button>
+                  <input #fileSelect type="file" style="display:none" [disabled]="useStrictReadonlyForm" (change)="selectPemFile($event)">
+                </div>
+              </lib-form-row>
+              <lib-form-row label="KID" [badge]="useStrictReadonlyForm ? '' : 'optional'" forId="jwtKid">
+                <input id="jwtKid" class="form-field-input" placeholder="Enter KID" [(ngModel)]="formData.kid" [disabled]="useStrictReadonlyForm" />
+              </lib-form-row>
+            }
+            <lib-form-row label="Enabled">
+              <lib-form-segmented ariaLabel="Enabled" [options]="yesNo" [value]="!!(formData.enabled)" [disabled]="useStrictReadonlyForm" (valueChange)="toggleEnabled()"></lib-form-segmented>
+            </lib-form-row>
+          </lib-form-section>
+          <lib-form-summary
+            [rows]="summaryRows"
+            [isNew]="!formData.id"
+          ></lib-form-summary>
+          @if (showApiCalls) {
+            <lib-form-section heading="API Calls">
+              <div class="api-url-row">
+                <input class="form-field-input" [value]="apiCallURL" readonly/>
+                <div class="url-copy icon-copy copy-text" (click)="copyToClipboard(apiCallURL)"></div>
+              </div>
+              @if (formData) {
+                <lib-json-view [showLineNumbers]="false" [(data)]="apiData" [readOnly]="true" [showCopy]="true"></lib-json-view>
+              }
+            </lib-form-section>
+          }
+        </aside>
+      </div>
+    }
+    @if (formView === 'raw') {
+      <div class="form-shell-page">
+        @if (formData) {
+          <lib-json-view [(data)]="formData" [readOnly]="useStrictReadonlyForm"></lib-json-view>
+        }
+      </div>
+    }
+  </div>
+</div>
+@if (isLoading) {
+  <lib-loading-indicator [isLoading]="isLoading"></lib-loading-indicator>
+}
+<lib-side-modal [(open)]="showAutoEnrollHelpModal" [showClose]="true">
+  <div class="help-panel-content">
+    <h2 class="help-panel-title">What is Auto Enrollment?</h2>
+    <p class="help-panel-intro">
+      Auto Enrollment enables automatic identity creation when users authenticate via JWT tokens.
+    </p>
+
+    <div class="help-panel-section">
+      <h3 class="help-panel-subtitle">
+        <span class="icon-certificate"></span>
+        Auto-Enroll to Cert
+      </h3>
+      <p class="help-panel-text">
+        When enabled, the controller will automatically create an identity and enroll it with a certificate when a user authenticates using a JWT token. This is useful for certificate-based authentication workflows.
+      </p>
+    </div>
+
+    <div class="help-panel-section">
+      <h3 class="help-panel-subtitle">
+        <span class="icon-key"></span>
+        Auto-Enroll to Token
+      </h3>
+      <p class="help-panel-text">
+        When enabled, the controller will automatically create an identity and enroll it with an authentication token when a user authenticates using a JWT token. This is useful for token-based authentication workflows.
+      </p>
+    </div>
+
+    <div class="help-panel-section">
+      <h3 class="help-panel-subtitle">
+        <span class="icon-lock"></span>
+        Enrollment Auth Policy
+      </h3>
+      <p class="help-panel-text">
+        The authentication policy assigned to identities that are created through auto-enrollment. When left unset, the controller's "default" authentication policy is used.
+      </p>
+    </div>
+
+    <div class="help-panel-section">
+      <h3 class="help-panel-subtitle">
+        <span class="icon-identity"></span>
+        Name Claims Selector
+      </h3>
+      <p class="help-panel-text">
+        A JSON pointer selector (or top-level claim property) identifying which JWT claim supplies the name for enrolling identities. Defaults to <code>/sub</code> when unset.
+      </p>
+    </div>
+
+    <div class="help-panel-section">
+      <h3 class="help-panel-subtitle">
+        <span class="icon-identity"></span>
+        Attribute Claims Selector
+      </h3>
+      <p class="help-panel-text">
+        A JSON pointer selector (or top-level claim property) identifying which JWT claim supplies the role attributes for enrolling identities.
+      </p>
+    </div>
+
+    <div class="help-panel-note">
+      <strong>Note:</strong> These options are only available in Ziti 2.0 and later versions.
+    </div>
+  </div>
+</lib-side-modal>

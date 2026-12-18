@@ -1,0 +1,32 @@
+@use '../../form-shell/form-shell';
+@use '../../form-shell/form-controls';
+
+.simple-service-hint {
+  margin: 0;
+  font-size: 0.8125rem;
+  color: var(--subText);
+}
+
+.ss-sub {
+  margin-top: 0.25rem;
+  font-size: 0.875rem;
+  font-weight: 700;
+  color: var(--tableText);
+}
+
+// SDK Only switch, then address / port (and protocol when hosting) on one line
+.ss-grid {
+  display: grid;
+  gap: 1.25rem 1.5rem;
+  align-items: start;
+
+  &--access { grid-template-columns: auto minmax(0, 1fr) 8rem; }
+  &--host { grid-template-columns: auto 8rem minmax(0, 1fr) 8rem; }
+
+  @media (max-width: 40rem) {
+    &--access, &--host { grid-template-columns: minmax(0, 1fr); }
+  }
+}
+
+// address, port and protocol dim while SDK Only is on
+.ss-off { opacity: 0.55; }
