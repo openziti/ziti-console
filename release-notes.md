@@ -1,7 +1,7 @@
 # app-ziti-console-v4.9.1
 # ziti-console-lib-v1.9.1
 ## Feature/Improvements
-* [PR #1045](https://github.com/openziti/ziti-console/pull/1045) - Add an identity permissions modal and related functionality for granular permissions
+* [Issue #1007](https://github.com/openziti/ziti-console/issues/1007) - Add a UI for admins to edit an identity's permissions to specific resources
 ## Bug Fixes
 * [Issue #1000](https://github.com/openziti/ziti-console/issues/1000) - Fix "Created At" filters not applying correctly on the new list pages
 * [Issue #1046](https://github.com/openziti/ziti-console/issues/1046) - Fix attribute filters returning an empty list on the Service, Edge Router, and SER policy pages
