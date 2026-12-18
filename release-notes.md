@@ -1,3 +1,15 @@
+# app-ziti-console-v4.9.1
+# ziti-console-lib-v1.9.1
+## Feature/Improvements
+* [PR #1045](https://github.com/openziti/ziti-console/pull/1045) - Add an identity permissions modal and related functionality for granular permissions
+## Bug Fixes
+* [Issue #1000](https://github.com/openziti/ziti-console/issues/1000) - Fix "Created At" filters not applying correctly on the new list pages
+* [Issue #1046](https://github.com/openziti/ziti-console/issues/1046) - Fix attribute filters returning an empty list on the Service, Edge Router, and SER policy pages
+* [Issue #1051](https://github.com/openziti/ziti-console/issues/1051) - Keep the active filter chip from being clipped when the list-table toolbar is narrow
+* [Issue #1056](https://github.com/openziti/ziti-console/issues/1056) - Keep the list-table row and header action menus inside the viewport
+* [PR #1054](https://github.com/openziti/ziti-console/pull/1054) - Fix release packages shipping without the library's bundled fonts and images
+
+
 # app-ziti-console-v4.9.0
 # ziti-console-lib-v1.9.0
 ## Feature/Improvements
