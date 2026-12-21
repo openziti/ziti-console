@@ -22,7 +22,7 @@ export class CardListV2Component extends CardListComponent {
   }
 
   readonly options: ServiceTypeOption[] = [
-    {id: 'simple', title: 'Simple', summary: 'Simple services required fewer details, only asking for the most commonly used fields.'},
-    {id: 'advanced', title: 'Advanced', summary: 'Advanced services allow you to configure any option supported by the controller but are subsequently a bit more complex.'},
+    {id: 'simple', title: 'Simple', summary: 'Asks for only the most common fields, for a quicker setup.'},
+    {id: 'advanced', title: 'Advanced', summary: 'Full control over the service\'s configurations and settings, but involves more setup.'},
   ];
 }
