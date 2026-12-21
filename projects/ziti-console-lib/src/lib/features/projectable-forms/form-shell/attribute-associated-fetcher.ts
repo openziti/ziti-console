@@ -24,6 +24,12 @@ export function attributeFetcher(opts: {
     if (search) {
       filters.push({columnId: 'name', value: search.replace(/["\\]/g, '\\$&'), label: search, filterName: 'Name', type: 'TEXTINPUT', verb: 'icontains'});
     }
+    // Picked names are listed above, so keep the controller from returning them again.
+    const picked = Array.from(new Set((opts.named() || []).filter((n) => n != null).map(String)));
+    if (picked.length) {
+      const list = picked.map((n) => `"${n.replace(/["\\]/g, '\\$&')}"`).join(',');
+      filters.push({columnId: 'name', type: 'RAW', value: `not (name in [${list}])`});
+    }
     // Position in the controller's own list, after the picked names ahead of it.
     const from = Math.max(start - named.length, 0);
     const to = end - named.length;

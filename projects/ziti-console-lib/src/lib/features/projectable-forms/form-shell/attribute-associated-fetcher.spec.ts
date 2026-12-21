@@ -33,4 +33,15 @@ describe('attributeFetcher', () => {
     expect(second.items.map((i: any) => i.name)).toEqual(['r3', 'r4', 'r5', 'r6', 'r7']);
     expect(first.total).toBe(14);
   });
+
+  it('asks the controller to leave out the picked names so none is listed twice', async () => {
+    await make(['x'], ['n"1', 'n2'])(1, 5, '');
+    const filters = zitiService.get.calls.mostRecent().args[2];
+    expect(filters.find((f: any) => f.type === 'RAW').value).toBe('not (name in ["n\\"1","n2"])');
+  });
+
+  it('adds no exclusion when nothing is picked', async () => {
+    await make(['x'], [])(1, 5, '');
+    expect(zitiService.get.calls.mostRecent().args[2].some((f: any) => f.type === 'RAW')).toBe(false);
+  });
 });
