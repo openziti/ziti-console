@@ -26,6 +26,16 @@ export class FormPickerComponent {
   open = false;
   filterText = '';
   active = -1;
+  private static nextId = 0;
+  readonly listId = `fp-list-${FormPickerComponent.nextId++}`;
+
+  optionId(index: number): string {
+    return `${this.listId}-opt-${index}`;
+  }
+
+  get activeOptionId(): string | null {
+    return this.active >= 0 && this.active < this.shown.length ? this.optionId(this.active) : null;
+  }
 
   get selected(): any {
     return (this.options || []).find((o) => o?.[this.optionValue] === this.value);
