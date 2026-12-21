@@ -1,4 +1,4 @@
-import {Component, EventEmitter, Input, Output, ViewChild, ViewContainerRef} from '@angular/core';
+import {Component, ElementRef, EventEmitter, Input, Output, ViewChild, ViewContainerRef} from '@angular/core';
 
 @Component({
     selector: 'lib-object',
@@ -7,7 +7,7 @@ import {Component, EventEmitter, Input, Output, ViewChild, ViewContainerRef} fro
       <div class="object-header-container">
         <div class="object-header-title" (click)="toggleOpen($event, 'header')">
           <label class="object-label" for="schema_{{parentage?parentage+'_':''}}{{_idName}}"  [ngStyle]="{'color': labelColor}">{{_fieldName}}</label>
-          @if (showAdd && addedItems?.length) {
+          @if (isV2 && showAdd && addedItems?.length) {
             <span class="added-count">{{ addedItems.length }} added</span>
           }
           <div class="expand-toggle" [ngClass]="{open: open}"></div>
@@ -20,7 +20,7 @@ import {Component, EventEmitter, Input, Output, ViewChild, ViewContainerRef} fro
           @for (item of addedItems; track item; let i = $index) {
             <div (click)="itemClicked(item, i)" class="object-list-item clickable">
               <div class="icon-clear" (click)="removeItemClicked(item, i)"></div>
-              <span class="preview-name" matTooltip="" matTooltipPosition="below">{{ itemLabel(item, i) }}</span>
+              <span class="preview-name" matTooltip="" matTooltipPosition="below">{{ isV2 ? itemLabel(item, i) : _fieldName + '_item_' + i }}</span>
             </div>
           }
         </div>
@@ -56,10 +56,21 @@ export class ObjectComponent {
   @Output() itemSelected: EventEmitter<any> = new EventEmitter<any>();
   @Output() itemRemoved: EventEmitter<any> = new EventEmitter<any>();
 
-  constructor() {
+  private _isV2?: boolean;
+  private labelCache = new WeakMap<object, string>();
+
+  constructor(private el: ElementRef<HTMLElement>) {
   }
-  // shows the values entered for an added item instead of a generic name
+
+  // V2 form shell only; legacy forms keep the generic item name and no count
+  get isV2(): boolean {
+    return this._isV2 ||= !!this.el.nativeElement.closest('.form-shell-wrapper');
+  }
+
+  // shows the values entered for an added item instead of a generic name (cached per item)
   itemLabel(item: any, index: number): string {
+    const cached = item && typeof item === 'object' ? this.labelCache.get(item) : undefined;
+    if (cached !== undefined) return cached;
     const values: string[] = [];
     const collect = (data: any) => {
       if (data === null || data === undefined || data === '') return;
@@ -68,7 +79,9 @@ export class ObjectComponent {
       else values.push(String(data));
     };
     collect(item);
-    return values.length ? values.join(' · ') : this._fieldName + '_item_' + index;
+    const label = values.length ? values.join(' · ') : this._fieldName + '_item_' + index;
+    if (item && typeof item === 'object') this.labelCache.set(item, label);
+    return label;
   }
 
   addClicked() {
