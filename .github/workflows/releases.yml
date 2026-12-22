@@ -15,7 +15,7 @@ permissions:
 
 jobs:
   build-and-publish-app-ziti-console:
-    if: startsWith(github.event.release.name, 'app-ziti-console-v')
+    if: startsWith(github.event.release.tag_name, 'app-ziti-console-v')
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -37,7 +37,7 @@ jobs:
           gh release upload ${{github.event.release.tag_name}} ziti-console.zip
 
   build-and-publish-config-builder:
-    if: github.event_name == 'workflow_dispatch' || startsWith(github.event.release.name, 'config-builder-v')
+    if: github.event_name == 'workflow_dispatch' || startsWith(github.event.release.tag_name, 'config-builder-v')
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -54,7 +54,7 @@ jobs:
         run: node ./scripts/package-config-builder.mjs --build --upload "$RELEASE_TAG"
 
   build-and-publish-ziti-console-lib:
-    if: startsWith(github.event.release.name, 'ziti-console-lib-v')
+    if: startsWith(github.event.release.tag_name, 'ziti-console-lib-v')
     runs-on: ubuntu-latest
     env:
       BUILD_CONFIG: "Release"
@@ -71,7 +71,7 @@ jobs:
 
       - name: Set VERSION Environment Variable
         run: |
-          VERSION=$(echo "${{ github.event.release.name }}" | grep -oP '^.*-v(.*)$')
+          VERSION=$(echo "${{ github.event.release.tag_name }}" | grep -oP '^.*-v(.*)$')
           echo "VERSION=${VERSION}" >> $GITHUB_ENV
 
       - name: Build and Publish Shared Library - ziti-console-lib
