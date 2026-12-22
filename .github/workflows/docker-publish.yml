@@ -29,8 +29,11 @@ jobs:
   docker-build-push:
     name: Push SPA Image to Docker Hub
     runs-on: ubuntu-latest
-    # Second guard so a pre-release is never tagged latest.
-    if: ${{ github.event_name != 'release' || github.event.release.prerelease == false }}
+    # On a release, only a full app-ziti-console release gets latest/version tags:
+    # the release event also fires for library (ziti-console-lib-v*) releases, which
+    # must not retag the app image, and never for pre-releases. Main-branch pushes
+    # still run to refresh the ":main" tag.
+    if: ${{ github.event_name != 'release' || (github.event.release.prerelease == false && startsWith(github.event.release.tag_name, 'app-ziti-console-v')) }}
     permissions:
       packages: write
       contents: read

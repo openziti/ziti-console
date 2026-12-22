@@ -14,8 +14,10 @@ jobs:
   parse-version:
     name: Find Console Version
     runs-on: ubuntu-latest
-    # Second guard so a pre-release never reaches the stable repos.
-    if: ${{ github.event_name == 'workflow_dispatch' || github.event.release.prerelease == false }}
+    # Only full app-ziti-console releases publish: the release event also fires
+    # for library (ziti-console-lib-v*) releases, which must not push the app to
+    # the stable repos, and never for pre-releases.
+    if: ${{ github.event_name == 'workflow_dispatch' || (github.event.release.prerelease == false && startsWith(github.event.release.tag_name, 'app-ziti-console-v')) }}
     outputs:
       version: ${{ steps.parse.outputs.version }}
     steps:
