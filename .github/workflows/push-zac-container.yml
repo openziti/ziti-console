@@ -13,7 +13,10 @@ on:
 jobs:
   build:
     runs-on: ubuntu-latest
-    if: ${{ github.event_name == 'workflow_dispatch' || (startsWith(github.event.release.name, 'app-ziti-console-v') && github.event.release.prerelease == false) }}
+    # Match on the tag, not the release title: the title is editable and can be
+    # blank, so guarding on it could skip a real app release. Library (ziti-console-lib-v*)
+    # releases and pre-releases must not retag the image.
+    if: ${{ github.event_name == 'workflow_dispatch' || (startsWith(github.event.release.tag_name, 'app-ziti-console-v') && github.event.release.prerelease == false) }}
     steps:
       - uses: actions/checkout@v3
         with:
