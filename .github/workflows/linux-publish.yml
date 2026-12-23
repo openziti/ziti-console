@@ -1,29 +1,34 @@
 name: Publish Linux Packages
 
 on:
-  push:
-    tags: 
-      # Publish semver tags as releases.
-      - app-ziti-console-v*.*.*
+  # "released" does not fire for pre-releases, so only full releases publish.
+  release:
+    types: [released]
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: app-ziti-console release tag to build and publish (e.g. app-ziti-console-v4.9.1)
+        required: true
 
 jobs:
   parse-version:
     name: Find Console Version
     runs-on: ubuntu-latest
+    # Only full app-ziti-console releases publish: the release event also fires
+    # for library (ziti-console-lib-v*) releases, which must not push the app to
+    # the stable repos, and never for pre-releases.
+    if: ${{ github.event_name == 'workflow_dispatch' || (github.event.release.prerelease == false && startsWith(github.event.release.tag_name, 'app-ziti-console-v')) }}
     outputs:
       version: ${{ steps.parse.outputs.version }}
     steps:
-      - name: Checkout Workspace
-        uses: actions/checkout@v4
-
-      - name: Derive version from tag or package
+      - name: Derive version from release tag
         id: parse
         shell: bash
         env:
-          GITHUB_RUN_ID: ${{ github.run_id }}
+          TAG: ${{ github.event.release.tag_name || inputs.tag }}
         run: |
           set -o pipefail
-          echo "version=${GITHUB_REF_NAME#app-ziti-console-v}" | tee -a $GITHUB_OUTPUT
+          echo "version=${TAG#app-ziti-console-v}" | tee -a $GITHUB_OUTPUT
 
   build-and-upload-app-ziti-console:
     needs: parse-version
@@ -34,6 +39,8 @@ jobs:
     steps:
       - name: Checkout Workspace
         uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.release.tag_name || inputs.tag }}
 
       - uses: actions/setup-node@v4
         with:
@@ -89,6 +96,8 @@ jobs:
     steps:
       - name: Checkout Workspace
         uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.release.tag_name || inputs.tag }}
 
       - name: Download app-ziti-console
         uses: actions/download-artifact@v4
@@ -127,7 +136,7 @@ jobs:
           ./dist/${{ matrix.package_name }}*.rpm
           ${{ env.ZITI_RPM_TEST_REPO }}/redhat/${{ matrix.arch.rpm }}/
           --recursive=false
-          --flat=true 
+          --flat=true
 
       - name: Upload DEB to Artifactory testing repo
         if: matrix.nfpm_packager == 'deb'
@@ -138,7 +147,7 @@ jobs:
           ${{ env.ZITI_DEB_TEST_REPO }}/pool/${{ matrix.package_name }}/${{ matrix.arch.deb }}/
           --deb=debian/main/${{ matrix.arch.deb }}
           --recursive=false
-          --flat=true 
+          --flat=true
 
       - name: Copy DEB from test repo to stable repo with jFrog CLI
         if: matrix.nfpm_packager == 'deb'

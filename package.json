@@ -1,6 +1,6 @@
 {
   "name": "io.netfoundry.zac",
-  "version": "4.9.0",
+  "version": "4.9.1",
   "description": "Ziti Administration Console",
   "main": "server.js",
   "type": "module",
@@ -15,8 +15,8 @@
     "dev:lib": "ng build ziti-console-lib --watch",
     "dev:app": "ng serve ziti-console --port 1408 --poll=2000 --live-reload",
     "check-routes": "node ./scripts/check-route-segments.mjs",
-    "build": "node ./scripts/check-route-segments.mjs && ng build ziti-console-lib && ng build ziti-console --base-href ./ && node ./scripts/rewrite-bundle-css.mjs",
-    "build-lib": "node ./scripts/check-route-segments.mjs && ng build ziti-console-lib && ng build ziti-console --base-href ./ && node ./scripts/rewrite-bundle-css.mjs",
+    "build": "node ./scripts/check-route-segments.mjs && ng build ziti-console-lib && ng build ziti-console --base-href ./ && node ./scripts/rewrite-bundle-css.mjs && node ./scripts/verify-build-assets.mjs",
+    "build-lib": "node ./scripts/check-route-segments.mjs && ng build ziti-console-lib && ng build ziti-console --base-href ./ && node ./scripts/rewrite-bundle-css.mjs && node ./scripts/verify-build-assets.mjs",
     "build-lib:once": "ng build ziti-console-lib",
     "build:config-builder": "ng build ziti-console-lib && ng build config-builder && node ./scripts/rewrite-bundle-css.mjs config-builder",
     "build:list-table-demo": "ng build ziti-console-lib && ng build app-list-table-demo --configuration production && node ./scripts/rewrite-bundle-css.mjs app-list-table-demo",
@@ -148,7 +148,8 @@
     "typescript": "~5.9.3"
   },
   "overrides": {
-    "minimatch@>=7.0.0 <11.0.1": "^11.0.1"
+    "minimatch@>=7.0.0 <11.0.1": "^11.0.1",
+    "vite": "^7.3.8"
   },
   "publishConfig": {
     "access": "public"

@@ -694,20 +694,23 @@ export class ListTableComponent implements OnInit, AfterViewInit, AfterViewCheck
         if (!zone || !cols.length) {
             return;
         }
-        // budget = the toolbar row's width minus its fixed siblings (search / divider /
-        // Columns) and the gaps between them, i.e. the space filters may take before
-        // they'd push the Columns control off the row
+        // budget = the left group's width minus every live sibling on its row (search, projected
+        // toolbar-filters, the Clear filters button that appears with an active filter) and the gaps.
         const toolbarLeft = zone.parentElement as HTMLElement | null;
-        const siblingWidth = (sel: string): number => {
-            const node = toolbarLeft?.querySelector(sel) as HTMLElement | null;
-            return node ? Math.ceil(node.getBoundingClientRect().width) : 0;
-        };
+        let siblingsWidth = 0;
+        let siblingCount = 0;
+        toolbarLeft?.querySelectorAll(':scope > *').forEach((el) => {
+            if (el === zone) {
+                return;
+            }
+            const w = Math.ceil((el as HTMLElement).getBoundingClientRect().width);
+            if (w > 0) {
+                siblingsWidth += w;
+                siblingCount += 1;
+            }
+        });
         const available =
-            (toolbarLeft?.clientWidth ?? zone.clientWidth) -
-            siblingWidth('.lt-search') -
-            siblingWidth('.lt-divider') -
-            siblingWidth('.lt-columns') -
-            3 * this.FILTER_GAP;
+            (toolbarLeft?.clientWidth ?? zone.clientWidth) - siblingsWidth - siblingCount * this.FILTER_GAP;
         const widthOf = (c: ListColumn) => this.filterWidths.get(c.key) ?? 0;
         const totalOf = (list: ListColumn[], withMore: boolean): number => {
             let w = 0;

@@ -3,9 +3,14 @@ name: Publish Docker Image
 on:
   push:
     branches: [ "main" ]
-    tags: 
-      # Publish semver tags as releases.
-      - app-ziti-console-v*.*.*
+  # "released" does not fire for pre-releases, so only full releases get ":latest".
+  release:
+    types: [released]
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: app-ziti-console release tag to build and push (e.g. app-ziti-console-v4.9.1)
+        required: true
 
 # cancel older, redundant runs of same workflow on same branch
 concurrency:
@@ -24,6 +29,11 @@ jobs:
   docker-build-push:
     name: Push SPA Image to Docker Hub
     runs-on: ubuntu-latest
+    # On a release, only a full app-ziti-console release gets latest/version tags:
+    # the release event also fires for library (ziti-console-lib-v*) releases, which
+    # must not retag the app image, and never for pre-releases. Main-branch pushes
+    # still run to refresh the ":main" tag.
+    if: ${{ github.event_name != 'release' || (github.event.release.prerelease == false && startsWith(github.event.release.tag_name, 'app-ziti-console-v')) }}
     permissions:
       packages: write
       contents: read
@@ -33,6 +43,19 @@ jobs:
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.release.tag_name || inputs.tag || github.ref }}
+
+      - name: Compute image version tags
+        id: vars
+        shell: bash
+        env:
+          RELEASE_TAG: ${{ github.event.release.tag_name || inputs.tag }}
+        run: |
+          set -o pipefail
+          version="${RELEASE_TAG#app-ziti-console-v}"
+          echo "version=${version}" | tee -a "$GITHUB_OUTPUT"
+          echo "major=v${version%%.*}" | tee -a "$GITHUB_OUTPUT"
 
       # Login against a Docker registry
       # https://github.com/docker/login-action
@@ -51,17 +74,13 @@ jobs:
         with:
           images: ${{ env.REGISTRY}}/${{ env.IMAGE_NAME }}
           tags: |
-            # set "main" tag on revisions that are accepted into the default branch
+            # "main" tag on default-branch pushes
             type=raw,value=${{ github.ref_name }},enable={{is_default_branch}}
 
-            # set "latest" tag on releases
-            type=raw,value=latest,enable=${{startsWith(github.ref_name, 'app-ziti-console-v')}}
-
-            # set (e.g., "1.2.3") semver tag on releases
-            type=match,pattern=app-ziti-console-v(.*),group=1,enable=${{startsWith(github.ref_name, 'app-ziti-console-v')}}
-
-            # set (e.g., "v1") major version tag on releases
-            type=match,pattern=app-ziti-console-(v\d+)\..*,group=1,enable=${{startsWith(github.ref_name, 'app-ziti-console-v')}}
+            # latest + version + major on releases and manual runs, never on a main push
+            type=raw,value=latest,enable=${{ github.event_name != 'push' }}
+            type=raw,value=${{ steps.vars.outputs.version }},enable=${{ github.event_name != 'push' }}
+            type=raw,value=${{ steps.vars.outputs.major }},enable=${{ github.event_name != 'push' }}
 
       - name: Set Up QEMU
         uses: docker/setup-qemu-action@v3
