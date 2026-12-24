@@ -12,7 +12,7 @@
   padding: 1.125rem;
   background: var(--navigation);
   border: 1px solid var(--inputBorder);
-  border-radius: 0.75rem;
+  border-radius: var(--zac-radius-card);
   box-shadow: 0 0.0625rem 0.125rem color-mix(in srgb, var(--shadow) 55%, transparent), 0 0.375rem 1.25rem var(--shadow);
   border-color: color-mix(in srgb, var(--fs-amber) 50%, var(--inputBorder));
   animation: fs-pop 0.2s ease-out;
@@ -81,7 +81,7 @@
   gap: 0.25rem 0.5rem;
   padding: 0.4375rem 0;
   font-size: 0.8125rem;
-  border-radius: var(--inputBorderRadius);
+  border-radius: var(--zac-radius-control);
   transition: background-color 0.15s;
 
   &:hover { background: color-mix(in srgb, var(--primaryColor) 5%, transparent); }

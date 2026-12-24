@@ -1,0 +1,385 @@
+<div class="projectable-form-wrapper form-shell-wrapper"
+  (keyup.enter)="save($event)"
+  (keyup.escape)="closeModal(false)"
+  tabindex="0"
+  [class.projectable-form-hidden]="!dataInit"
+  >
+  <div class="form-shell-top">
+    <lib-form-page-header
+      backLabel="Back to Posture Checks"
+      [heading]="formData.id ? 'Edit posture check' : 'Create posture check'"
+      [name]="formData.id ? (initData?.name || formData.name) : ''"
+      (back)="headerActionRequested({name: 'close'})"
+      >
+      <lib-form-segmented ariaLabel="Form view" [options]="viewOptions" [value]="formView" (valueChange)="headerActionRequested({name: 'toggle-view', data: $event})"></lib-form-segmented>
+      @if (!useStrictReadonlyForm) {
+        @for (action of headerMoreActions; track action.name) {
+          <button type="button" class="hdr-btn" (click)="headerActionRequested(action)">{{action.label}}</button>
+        }
+      }
+      @if (!useStrictReadonlyForm) {
+        @if (saveMenuActions.length > 1) {
+          <lib-multi-action-button
+            [actions]="saveMenuActions"
+            (actionRequested)="onSaveMenuAction($event)"
+          ></lib-multi-action-button>
+        } @else {
+          <button type="button" class="hdr-save" [class.disabled]="formPermissionSaveDisabled" [attr.title]="formPermissionSaveTooltip || null" (click)="!formPermissionSaveDisabled && headerActionRequested({name: 'save'})">Save</button>
+        }
+      }
+    </lib-form-page-header>
+  </div>
+  <ng-content select="[slot=tabs-slot]"></ng-content>
+  <div class="form-shell-container projectable-form-container" #formContainer>
+    @if (formView === 'simple') {
+      <div class="form-shell-page form-shell-grid">
+        <div class="form-shell-main">
+          <lib-form-section>
+            <lib-form-row label="Posture Check Name" [badge]="useStrictReadonlyForm ? '' : 'required'" forId="PostureCheckName" [error]="errors['name'] ? 'Name is required' : ''">
+              <input
+                id="PostureCheckName"
+                class="form-field-input"
+                type="text"
+                maxlength="500"
+                placeholder="Name this posture check"
+                [ngClass]="{error: errors['name']}"
+                [attr.aria-invalid]="!!errors['name']"
+                [(ngModel)]="formData.name"
+                autofocus
+                #nameFieldInput
+                [disabled]="useStrictReadonlyForm"
+                />
+            </lib-form-row>
+            <lib-form-row label="Posture Check Attributes" [badge]="useStrictReadonlyForm ? '' : 'optional'" hint="Attributes are tags applied to an resource. Apply the same tag to other Posture Checks to form a group of Posture Checks.">
+              <lib-token-combo
+                ariaLabel="Posture Check Attributes"
+                [maxVisibleChips]="3"
+                allowCustom
+                chipOptions
+                keepChosenVisible
+                [filterSuggestionsLocally]="true"
+                [searchDelay]="0"
+                [ngModel]="roleTokens.tokens"
+                (ngModelChange)="roleTokens.change($event)"
+                [suggestions]="roleTokens.suggestions"
+                [normalizeToken]="roleTokens.normalize"
+                [toneFor]="roleTokens.tone"
+                [disabled]="useStrictReadonlyForm"
+                placeholder="Add attributes to group Posture Checks"
+              ></lib-token-combo>
+            </lib-form-row>
+            <lib-form-row label="Type" [badge]="useStrictReadonlyForm ? '' : 'required'" forId="SelectedConfigType">
+              @if (postureCheckTypes.length > 0) {
+                <select
+                  [(ngModel)]="formData.typeId"
+                  (change)="pcTypeChanged($event)"
+                  [disabled]="formData.id || useStrictReadonlyForm"
+                  [matTooltip]="formData.id ? 'Type cannot be changed' : ''"
+                  matTooltipPosition="below"
+                  id="SelectedConfigType"
+                  class="form-field-dropdown"
+                  (keyup.enter)="preventEnterProp($event)"
+                  >
+                  <option value="">Select posture check type...</option>
+                  @for (type of postureCheckTypes; track type) {
+                    <option
+                      [value]="type.id"
+                      >
+                      {{ type.name }}
+                    </option>
+                  }
+                </select>
+              }
+            </lib-form-row>
+          </lib-form-section>
+          @if (formData.typeId === 'MAC') {
+            <lib-form-section>
+              <lib-form-row label="MAC Addresses" [badge]="useStrictReadonlyForm ? '' : 'required'" [error]="errors['macAddresses'] ? 'At least one MAC address is required' : ''">
+                <lib-chips-input
+                  (keyup)="macAddressesChange($event)"
+                  [(ngModel)]="formData.macAddresses"
+                  [allowDuplicate]="false"
+                  placeholder="Enter mc addresses"
+                  [addOnBlur]="true"
+                  [ngClass]="{ error: errors['macAddresses'] }"
+                  [invalid]="errors['macAddresses']"
+                  separator=","
+                  (keyup.enter)="preventEnterProp($event)"
+                  [disabled]="useStrictReadonlyForm"
+                ></lib-chips-input>
+              </lib-form-row>
+            </lib-form-section>
+          }
+          @if (formData.typeId === 'DOMAIN') {
+            <lib-form-section>
+              <lib-form-row label="Windows Domain Details" [badge]="useStrictReadonlyForm ? '' : 'required'">
+                <lib-chips-input
+                  (keyup)="macAddressesChange($event)"
+                  [(ngModel)]="formData.domains"
+                  [allowDuplicate]="false"
+                  placeholder="Enter domains"
+                  [addOnBlur]="true"
+                  [ngClass]="{ error: errors['domains'] }"
+                  [invalid]="errors['domains']"
+                  separator=","
+                  (keyup.enter)="preventEnterProp($event)"
+                ></lib-chips-input>
+              </lib-form-row>
+            </lib-form-section>
+          }
+          @if (formData.typeId === 'PROCESS') {
+            <lib-form-section heading="Process Details">
+              <lib-form-row label="Operating System" badge="required">
+                <div class="pc-select">
+                  <lib-filter-select
+                    placeholder="Select OS..."
+                    optionLabel="name"
+                    optionValue="type"
+                    [options]="osTypes"
+                    [searchable]="false"
+                    [showClear]="true"
+                    [(ngModel)]="formData.process.osType"
+                    (keyup.enter)="preventEnterProp($event)"
+                    >
+                    <ng-template libFilterSelectTrigger let-option="option" let-value="value">
+                      @if (value && value !== '') {
+                        <div class="os-type-dropdown-item">
+                          <div class="os-type-dropdown-icon" [class]="'os-type-dropdown-icon-' + value"></div>
+                          <div>{{ value }}</div>
+                        </div>
+                      }
+                    </ng-template>
+                    <ng-template libFilterSelectOption let-os>
+                      <div class="os-type-dropdown-item">
+                        <div class="os-type-dropdown-icon" [class]="'os-type-dropdown-icon-' + os.type"></div>
+                        <div>{{ os.name }}</div>
+                      </div>
+                    </ng-template>
+                  </lib-filter-select>
+                </div>
+              </lib-form-row>
+              <lib-form-row label="Binary Hashes" hint="Valid sha256 hashes of a binary">
+                <lib-chips-input [(ngModel)]="formData.process.hashes"
+                  [allowDuplicate]="false"
+                  placeholder="Enter hashes"
+                  [addOnBlur]="true"
+                  [ngClass]="{ error: errors['processHashes'] }"
+                  [invalid]="errors['processHashes']"
+                  separator=","
+                  (keyup.enter)="preventEnterProp($event)"
+                  [disabled]="useStrictReadonlyForm"
+                ></lib-chips-input>
+              </lib-form-row>
+              <lib-form-row label="Path" badge="required">
+                <input class="form-field-input" placeholder="/path/to/process" [(ngModel)]="formData.process.path" [ngClass]="{error: errors['processPath']}"/>
+              </lib-form-row>
+              <lib-form-row label="Signer Fingerprints" hint="Fingerprints are the sha1 fingerprints (thumbprints) of valid signing certificates">
+                <input class="form-field-input" placeholder="Enter a fingerprint" [(ngModel)]="formData.process.signerFingerprint" [ngClass]="{error: errors['androidOSMin']}"/>
+              </lib-form-row>
+            </lib-form-section>
+          }
+          @if (formData.typeId === 'PROCESS_MULTI') {
+            <lib-form-section heading="Process Multi Details">
+              <lib-form-row label="Semantic" badge="required" forId="PolicySemantic">
+                <select
+                  [(ngModel)]="formData.semantic"
+                  id="PolicySemantic"
+                  class="form-field-dropdown"
+                  >
+                  <option value="AllOf">AllOf</option>
+                  <option value="AnyOf">AnyOf</option>
+                </select>
+              </lib-form-row>
+              @for (process of processMultiItems; track process; let i = $index) {
+                <div class="process-multi-item">
+                  @if (processMultiItems.length > 1) {
+                    <div class="icon-clear" (click)="removeProcessItem(i)"></div>
+                  }
+                  <lib-form-row label="Operating System" badge="required">
+                    <div class="pc-select">
+                      <lib-filter-select
+                        placeholder="Select OS..."
+                        optionLabel="name"
+                        optionValue="type"
+                        [options]="osTypes"
+                        [searchable]="false"
+                        [showClear]="true"
+                        [(ngModel)]="process.osType"
+                        (keyup.enter)="preventEnterProp($event)"
+                        >
+                        <ng-template libFilterSelectTrigger let-option="option" let-value="value">
+                          @if (value && value !== '') {
+                            <div class="os-type-dropdown-item">
+                              <div class="os-type-dropdown-icon" [class]="'os-type-dropdown-icon-' + value"></div>
+                              <div>{{ value }}</div>
+                            </div>
+                          }
+                        </ng-template>
+                        <ng-template libFilterSelectOption let-os>
+                          <div class="os-type-dropdown-item">
+                            <div class="os-type-dropdown-icon" [class]="'os-type-dropdown-icon-' + os.type"></div>
+                            <div>{{ os.name }}</div>
+                          </div>
+                        </ng-template>
+                      </lib-filter-select>
+                    </div>
+                  </lib-form-row>
+                  <lib-form-row label="Binary Hashes" hint="Valid sha256 hashes of a binary">
+                    <lib-chips-input [(ngModel)]="process.hashes"
+                      [allowDuplicate]="false"
+                      placeholder="Enter hashes"
+                      [addOnBlur]="true"
+                      [ngClass]="{ error: errors['processHashes'] }"
+                      [invalid]="errors['processHashes']"
+                      separator=","
+                      (keyup.enter)="preventEnterProp($event)"
+                      [disabled]="useStrictReadonlyForm"
+                    ></lib-chips-input>
+                  </lib-form-row>
+                  <lib-form-row label="Path" badge="required">
+                    <input class="form-field-input" placeholder="/path/to/process" [(ngModel)]="process.path" [ngClass]="{error: errors['processPath']}"/>
+                  </lib-form-row>
+                  <lib-form-row label="Signer Fingerprints" hint="Signer fingerprints are the sha1 fingerprints (thumbprints) of valid signing certificates">
+                    <lib-chips-input (keyup)="macAddressesChange($event)"
+                      [(ngModel)]="process.signerFingerprints"
+                      [allowDuplicate]="false"
+                      placeholder="Enter signer fingerprints"
+                      [addOnBlur]="true"
+                      [ngClass]="{ error: errors['process[' + i +'].signerFingerprints'] }"
+                      [invalid]="errors['process[' + i +'].signerFingerprints']"
+                      separator=","
+                      (keyup.enter)="preventEnterProp($event)"
+                      [disabled]="useStrictReadonlyForm"
+                    ></lib-chips-input>
+                  </lib-form-row>
+                </div>
+              }
+              <div class="pc-actions">
+                <button type="button" class="hdr-btn" (click)="addProcessItem()">Add Another Process</button>
+              </div>
+            </lib-form-section>
+          }
+          @if (formData.typeId === 'MFA') {
+            <lib-form-section heading="Multi Factor Details">
+              <div class="pc-grid">
+                <lib-form-row label="Timeout (seconds)" badge="required">
+                  <input class="form-field-input" placeholder="# in seconds" [(ngModel)]="formData.timeoutSeconds" [ngClass]="{error: errors['timeoutSeconds']}" type="number"/>
+                </lib-form-row>
+                <lib-form-row label="Require On Wake">
+                  <lib-form-segmented ariaLabel="Require" [options]="yesNo" [value]="!!(formData.promptOnWake)" [disabled]="false" (valueChange)="toggleMFAPrompt('wake')"></lib-form-segmented>
+                </lib-form-row>
+                <lib-form-row label="Require On Unlock">
+                  <lib-form-segmented ariaLabel="Require" [options]="yesNo" [value]="!!(formData.promptOnUnlock)" [disabled]="false" (valueChange)="toggleMFAPrompt('unlock')"></lib-form-segmented>
+                </lib-form-row>
+              </div>
+            </lib-form-section>
+          }
+          @if (formData.typeId === 'OS') {
+            <lib-form-section heading="Operating Systems">
+              <div class="os-grid os-grid-head">
+                <span class="form-field-title">Operating System</span>
+                <span class="form-field-title">Min Version</span>
+                <span class="form-field-title">Max Version</span>
+              </div>
+              <div class="os-grid os-version-row">
+                <div class="os-toggle-container">
+                  <div class="pc-os-button android-os-button"></div>
+                  <div class="toggle-line"><span class="toggle-line-label">Android</span><lib-form-segmented ariaLabel="Android" [options]="yesNo" [value]="!!(osCheckData.Android.enabled)" [disabled]="false" (valueChange)="toggleOS('Android')"></lib-form-segmented></div>
+                </div>
+                <input class="form-field-input" placeholder="#.#.#" [matTooltip]="osCheckData.Android.isAdvanced ? 'Use JSON view to edit' : ''" [(ngModel)]="osCheckData.Android.min" [ngClass]="{error: errors['androidOSMin']}" [disabled]="!osCheckData.Android.enabled || osCheckData.Android.isAdvanced"/>
+                <input class="form-field-input" placeholder="#.#.#" [matTooltip]="osCheckData.Android.isAdvanced ? 'Use JSON view to edit' : ''" [(ngModel)]="osCheckData.Android.max" [ngClass]="{error: errors['androidOSMax']}" [disabled]="!osCheckData.Android.enabled || osCheckData.Android.isAdvanced"/>
+              </div>
+              <div class="os-grid os-version-row">
+                <div class="os-toggle-container">
+                  <div class="pc-os-button ios-os-button"></div>
+                  <div class="toggle-line"><span class="toggle-line-label">iOS</span><lib-form-segmented ariaLabel="iOS" [options]="yesNo" [value]="!!(osCheckData.iOS.enabled)" [disabled]="false" (valueChange)="toggleOS('iOS')"></lib-form-segmented></div>
+                </div>
+                <input class="form-field-input" placeholder="#.#.#" [matTooltip]="osCheckData.iOS.isAdvanced ? 'Use JSON view to edit' : ''" [(ngModel)]="osCheckData.iOS.min" [ngClass]="{error: errors['iOS']}" [disabled]="!osCheckData.iOS.enabled || osCheckData.iOS.isAdvanced"/>
+                <input class="form-field-input" placeholder="#.#.#" [matTooltip]="osCheckData.iOS.isAdvanced ? 'Use JSON view to edit' : ''" [(ngModel)]="osCheckData.iOS.max" [ngClass]="{error: errors['iOS']}" [disabled]="!osCheckData.iOS.enabled || osCheckData.iOS.isAdvanced"/>
+              </div>
+              <div class="os-grid os-version-row">
+                <div class="os-toggle-container">
+                  <div class="pc-os-button linux-os-button"></div>
+                  <div class="toggle-line"><span class="toggle-line-label">Linux</span><lib-form-segmented ariaLabel="Linux" [options]="yesNo" [value]="!!(osCheckData.Linux.enabled)" [disabled]="false" (valueChange)="toggleOS('Linux')"></lib-form-segmented></div>
+                </div>
+                <input class="form-field-input" placeholder="#.#.#" [matTooltip]="osCheckData.Linux.isAdvanced ? 'Use JSON view to edit' : ''" [(ngModel)]="osCheckData.Linux.min" [ngClass]="{error: errors['linuxOS']}" [disabled]="!osCheckData.Linux.enabled || osCheckData.Linux.isAdvanced"/>
+                <input class="form-field-input" placeholder="#.#.#" [matTooltip]="osCheckData.Linux.isAdvanced ? 'Use JSON view to edit' : ''" [(ngModel)]="osCheckData.Linux.max" [ngClass]="{error: errors['linuxOS']}" [disabled]="!osCheckData.Linux.enabled || osCheckData.Linux.isAdvanced"/>
+              </div>
+              <div class="os-grid os-version-row">
+                <div class="os-toggle-container">
+                  <div class="pc-os-button mac-os-button"></div>
+                  <div class="toggle-line"><span class="toggle-line-label">macOS</span><lib-form-segmented ariaLabel="macOS" [options]="yesNo" [value]="!!(osCheckData.macOS.enabled)" [disabled]="false" (valueChange)="toggleOS('macOS')"></lib-form-segmented></div>
+                </div>
+                <input class="form-field-input" placeholder="#.#.#" [matTooltip]="osCheckData.macOS.isAdvanced ? 'Use JSON view to edit' : ''" [(ngModel)]="osCheckData.macOS.min" [ngClass]="{error: errors['macOS']}" [disabled]="!osCheckData.macOS.enabled || osCheckData.macOS.isAdvanced"/>
+                <input class="form-field-input" placeholder="#.#.#" [matTooltip]="osCheckData.macOS.isAdvanced ? 'Use JSON view to edit' : ''" [(ngModel)]="osCheckData.macOS.max" [ngClass]="{error: errors['macOS']}" [disabled]="!osCheckData.macOS.enabled || osCheckData.macOS.isAdvanced"/>
+              </div>
+              <div class="os-grid os-version-row">
+                <div class="os-toggle-container">
+                  <div class="pc-os-button windows-os-button"></div>
+                  <div class="toggle-line"><span class="toggle-line-label">Windows</span><lib-form-segmented ariaLabel="Windows" [options]="yesNo" [value]="!!(osCheckData.Windows.enabled)" [disabled]="false" (valueChange)="toggleOS('Windows')"></lib-form-segmented></div>
+                </div>
+                <input class="form-field-input" placeholder="#.#.#" [matTooltip]="osCheckData.Windows.isAdvanced ? 'Use JSON view to edit' : ''" [(ngModel)]="osCheckData.Windows.min" [ngClass]="{error: errors['windowsOS']}" [disabled]="!osCheckData.Windows.enabled || osCheckData.Windows.isAdvanced"/>
+                <input class="form-field-input" placeholder="#.#.#" [matTooltip]="osCheckData.Windows.isAdvanced ? 'Use JSON view to edit' : ''" [(ngModel)]="osCheckData.Windows.max" [ngClass]="{error: errors['windowsOS']}" [disabled]="!osCheckData.Windows.enabled || osCheckData.Windows.isAdvanced"/>
+              </div>
+              <div class="os-grid os-version-row">
+                <div class="os-toggle-container">
+                  <div class="pc-os-button windows-server-os-button"></div>
+                  <div class="toggle-line"><span class="toggle-line-label">Windows Server</span><lib-form-segmented ariaLabel="Windows Server" [options]="yesNo" [value]="!!(osCheckData.WindowsServer.enabled)" [disabled]="false" (valueChange)="toggleOS('WindowsServer')"></lib-form-segmented></div>
+                </div>
+                <input class="form-field-input" placeholder="#.#.#" [matTooltip]="osCheckData.WindowsServer.isAdvanced ? 'Use JSON view to edit' : ''" [(ngModel)]="osCheckData.WindowsServer.min" [ngClass]="{error: errors['windowsServerOS']}" [disabled]="!osCheckData.WindowsServer.enabled || osCheckData.WindowsServer.isAdvanced"/>
+                <input class="form-field-input" placeholder="#.#.#" [matTooltip]="osCheckData.WindowsServer.isAdvanced ? 'Use JSON view to edit' : ''" [(ngModel)]="osCheckData.WindowsServer.max" [ngClass]="{error: errors['windowsServerOS']}" [disabled]="!osCheckData.WindowsServer.enabled || osCheckData.WindowsServer.isAdvanced"/>
+              </div>
+            </lib-form-section>
+          }
+          <ng-content select="[slot=column-1-slot-1]"></ng-content>
+          @if (!hideTags) {
+            <button type="button" class="more-link" [attr.aria-expanded]="showMore" (click)="showMore = !showMore; showMoreChanged(showMore)">
+              <svg [class.open]="showMore" aria-hidden="true" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6" /></svg>
+              Show More Options
+            </button>
+            <div class="form-shell-main" [hidden]="!showMore">
+              <lib-form-section>
+                <lib-form-row label="Custom Tags" [badge]="'optional'">
+                  <lib-custom-tags [(tags)]="formData.tags" [readOnly]="useStrictReadonlyForm"></lib-custom-tags>
+                </lib-form-row>
+              </lib-form-section>
+            </div>
+          }
+        </div>
+        <aside class="form-shell-aside">
+          <lib-form-summary
+            [rows]="summaryRows"
+            [isNew]="!formData.id"
+          ></lib-form-summary>
+          <ng-content select="[slot=column-2-slot-1]"></ng-content>
+          @if (showApiCalls) {
+            <lib-form-section heading="API Calls">
+              <div class="pc-actions">
+                @for (action of apiOptions; track action.id) {
+                  <button type="button" class="hdr-btn" (click)="apiActionRequested(action)">{{action.label}}</button>
+                }
+              </div>
+              <div class="api-url-row">
+                <input class="form-field-input" [value]="apiCallURL" readonly/>
+                <button type="button" class="url-copy icon-copy copy-text" aria-label="Copy URL" (click)="copyToClipboard(apiCallURL)"></button>
+              </div>
+              @if (formData) {
+                <lib-json-view [(data)]="apiData" [readOnly]="true" [showCopy]="true"></lib-json-view>
+              }
+            </lib-form-section>
+          }
+        </aside>
+      </div>
+    }
+    @if (formView === 'raw') {
+      <div class="form-shell-page">
+        @if (formData) {
+          <lib-json-view [(data)]="formData" [readOnly]="useStrictReadonlyForm"></lib-json-view>
+        }
+      </div>
+    }
+  </div>
+</div>
+@if (isLoading || !dataInit) {
+  <lib-loading-indicator [isLoading]="isLoading || !dataInit"></lib-loading-indicator>
+}

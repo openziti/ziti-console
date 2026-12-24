@@ -1,0 +1,154 @@
+@use '../projectable-forms/form-shell/form-shell';
+
+:host {
+  display: block;
+  width: 100%;
+}
+
+// Header: back chip, breadcrumb and a large title over a soft brand glow.
+// Header and cards share one centred column, so the back pill lines up with the cards' right edge.
+.stype-content {
+  width: fit-content;
+  max-width: 100%;
+  margin: 0 auto;
+  padding: 0 1.5rem 3rem;
+  box-sizing: border-box;
+}
+
+.stype-header {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1rem;
+  padding: 1.5rem 0 2rem;
+  text-align: center;
+}
+
+.stype-bar {
+  display: flex;
+  justify-content: flex-end;
+  width: 100%;
+}
+
+.stype-back {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  height: 2.25rem;
+  padding: 0 0.75rem 0 0.625rem;
+  font: inherit;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: var(--tableText);
+  background: var(--navigation);
+  border: 1px solid var(--inputBorder);
+  border-radius: 999px;
+  cursor: pointer;
+  transition: color 0.12s ease, border-color 0.12s ease;
+
+  &:hover,
+  &:focus-visible {
+    color: var(--primaryColor);
+    border-color: var(--primaryColor);
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--primaryColor);
+    outline-offset: 2px;
+  }
+}
+
+.stype-heading {
+  margin: 0;
+  font-size: 2.25rem;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  color: var(--tableText);
+
+  span { color: var(--primaryColor); }
+}
+
+.stype-grid {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 1.25rem;
+}
+
+.stype-tile {
+  position: relative;
+  width: 21rem;
+  max-width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.625rem;
+  padding: 1.5rem;
+  text-align: left;
+  font: inherit;
+  color: var(--tableText);
+  background: var(--navigation);
+  border: 1px solid var(--inputBorder);
+  border-radius: var(--zac-radius-card);
+  cursor: pointer;
+  transition: border-color 0.12s ease, box-shadow 0.12s ease, transform 0.12s ease;
+
+  &:hover,
+  &:focus-visible {
+    border-color: var(--primaryColor);
+    box-shadow: 0 0.5rem 1.5rem color-mix(in srgb, var(--primaryColor) 16%, transparent);
+    transform: translateY(-0.125rem);
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--primaryColor);
+    outline-offset: 3px;
+  }
+
+  &:hover .stype-cta,
+  &:focus-visible .stype-cta {
+    gap: 0.75rem;
+  }
+}
+
+// Solid service-type glyph in the primary colour.
+.stype-icon {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 3.5rem;
+  height: 3.5rem;
+  margin-bottom: 0.25rem;
+  background: color-mix(in srgb, var(--primaryColor) 10%, var(--navigation));
+  border: 1px solid color-mix(in srgb, var(--primaryColor) 28%, var(--inputBorder));
+  border-radius: var(--zac-radius-card);
+}
+
+.stype-art {
+  display: block;
+  width: auto;
+  height: 1.75rem;
+  fill: var(--primaryColor);
+}
+
+
+.stype-title {
+  font-size: 1.25rem;
+  font-weight: 700;
+}
+
+.stype-summary {
+  font-size: 0.875rem;
+  line-height: 1.5;
+}
+
+.stype-cta {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin-top: auto;
+  font-size: 0.875rem;
+  font-weight: 700;
+  color: var(--primaryColor);
+  transition: gap 0.12s ease;
+}

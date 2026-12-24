@@ -103,6 +103,7 @@ import { FormPageHeaderComponent } from "./features/projectable-forms/form-shell
 import { FormSummaryComponent } from "./features/projectable-forms/form-shell/form-summary.component";
 import { ServicePolicyFormV2Component } from "./features/projectable-forms/service-policy/service-policy-form-v2.component";
 import { FormSegmentedComponent } from "./features/projectable-forms/form-shell/form-segmented.component";
+import { FormPickerComponent } from "./features/projectable-forms/form-shell/form-picker.component";
 import { IdentityPermissionsModalComponent } from "./features/projectable-forms/identity/identity-permissions-modal.component";
 import { TokenComboComponent } from "./features/token-combo/token-combo.component";
 import { FormAssociatedGroupComponent } from "./features/projectable-forms/form-shell/form-associated-group.component";
@@ -129,10 +130,26 @@ import {EdgeRouterFormComponent} from "./features/projectable-forms/edge-router/
 import {TransitRouterFormComponent} from "./features/projectable-forms/transit-router/transit-router-form.component";
 
 import {ServiceFormComponent} from "./features/projectable-forms/service/service-form.component";
+import { EdgeRouterFormV2Component } from "./features/projectable-forms/edge-router/edge-router-form-v2.component";
+import { TransitRouterFormV2Component } from "./features/projectable-forms/transit-router/transit-router-form-v2.component";
+import { TerminatorFormV2Component } from "./features/projectable-forms/terminator/terminator-form-v2.component";
+import { EdgeRouterPolicyFormV2Component } from "./features/projectable-forms/edge-router-policy/edge-router-policy-form-v2.component";
+import { ServiceEdgeRouterPolicyFormV2Component } from "./features/projectable-forms/service-edge-router-policy/service-edge-router-policy-form-v2.component";
+import { ConfigurationFormV2Component } from "./features/projectable-forms/configuration/configuration-form-v2.component";
+import { ConfigTypeFormV2Component } from "./features/projectable-forms/config-type/config-type-form-v2.component";
+import { JwtSignerFormV2Component } from "./features/projectable-forms/jwt-signer/jwt-signer-form-v2.component";
+import { CertificateAuthorityFormV2Component } from "./features/projectable-forms/certificate-authority/certificate-authority-form-v2.component";
+import { SessionFormV2Component } from "./features/projectable-forms/session/session-form-v2.component";
+import { APISessionFormV2Component } from "./features/projectable-forms/api-session/api-session-form-v2.component";
+import { AuthPolicyFormV2Component } from "./features/projectable-forms/auth-policy/auth-policy-form-v2.component";
+import { PostureCheckFormV2Component } from "./features/projectable-forms/posture-check/posture-check-form-v2.component";
+import {ServiceFormV2Component} from "./features/projectable-forms/service/service-form-v2.component";
 import { PortRangesComponent } from './features/dynamic-widgets/port-ranges/port-ranges.component';
 import { ForwardingConfigComponent } from './features/dynamic-widgets/forwarding-config/forwarding-config.component';
 import { CardListComponent } from './features/card-list/card-list.component';
+import { CardListV2Component } from './features/card-list/card-list-v2.component';
 import { SimpleServiceComponent } from './features/projectable-forms/service/simple-service/simple-service.component';
+import { SimpleServiceV2Component } from './features/projectable-forms/service/simple-service/simple-service-v2.component';
 import { CardComponent } from './features/card/card.component';
 import { CreationSummaryDialogComponent } from './features/creation-summary-dialog/creation-summary-dialog.component';
 import { MatAutocompleteModule } from '@angular/material/autocomplete';
@@ -261,6 +278,7 @@ import {
         FormSummaryComponent,
         ServicePolicyFormV2Component,
         FormSegmentedComponent,
+        FormPickerComponent,
         FormAssociatedGroupComponent,
         TokenComboComponent,
         IdentityPermissionsModalComponent,
@@ -289,10 +307,26 @@ import {
         ServicesPageComponent,
         ServicesListPageComponent,
         ServiceFormComponent,
+        ServiceFormV2Component,
+        CardListV2Component,
+        EdgeRouterFormV2Component,
+        TransitRouterFormV2Component,
+        TerminatorFormV2Component,
+        EdgeRouterPolicyFormV2Component,
+        ServiceEdgeRouterPolicyFormV2Component,
+        ConfigurationFormV2Component,
+        ConfigTypeFormV2Component,
+        JwtSignerFormV2Component,
+        CertificateAuthorityFormV2Component,
+        SessionFormV2Component,
+        APISessionFormV2Component,
+        AuthPolicyFormV2Component,
+        PostureCheckFormV2Component,
         PortRangesComponent,
         ForwardingConfigComponent,
         CardListComponent,
         SimpleServiceComponent,
+        SimpleServiceV2Component,
         CardComponent,
         CreationSummaryDialogComponent,
         ConfigEditorComponent,
@@ -400,6 +434,7 @@ import {
         FormSummaryComponent,
         ServicePolicyFormV2Component,
         FormSegmentedComponent,
+        FormPickerComponent,
         FormAssociatedGroupComponent,
         TokenComboComponent,
         IdentityPermissionsModalComponent,
@@ -409,6 +444,21 @@ import {
         FormFieldContainerComponent,
         FormFieldToggleComponent,
         ServiceFormComponent,
+        ServiceFormV2Component,
+        CardListV2Component,
+        EdgeRouterFormV2Component,
+        TransitRouterFormV2Component,
+        TerminatorFormV2Component,
+        EdgeRouterPolicyFormV2Component,
+        ServiceEdgeRouterPolicyFormV2Component,
+        ConfigurationFormV2Component,
+        ConfigTypeFormV2Component,
+        JwtSignerFormV2Component,
+        CertificateAuthorityFormV2Component,
+        SessionFormV2Component,
+        APISessionFormV2Component,
+        AuthPolicyFormV2Component,
+        PostureCheckFormV2Component,
         ServicePoliciesPageComponent,
         ServicePoliciesListPageComponent,
         ServicePolicyFormComponent,

@@ -43,6 +43,15 @@ body {
   --visualizerBackground: #ffffff80;
   --background: #ffffff;
   --navigation: #ffffff;
+  // resting edge of form controls: >= 3:1 against the white surfaces (non-text contrast)
+  --zac-border-strong: #78839a;
+  // form page layers: page < card (--navigation) < nested group, each a visible step
+  --zac-surface-page: #e9edf4;
+  --zac-surface-nested: #f1f4f9;
+  // corner radii of the redesigned forms: control (inputs, buttons), nested (active pill), card (panels, menus)
+  --zac-radius-control: 0.5rem;
+  --zac-radius-nested: 0.375rem;
+  --zac-radius-card: 0.75rem;
   --placeholder: #c6ccd7;
   --text: #000;
   --tableText: #22222a;

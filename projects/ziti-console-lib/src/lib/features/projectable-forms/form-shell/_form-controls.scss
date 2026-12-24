@@ -1,5 +1,5 @@
 // Shared look for the inputs, selects, chips, tags, lists and JSON editor inside redesigned forms; @use it from the form's stylesheet.
-// --- Controls follow the microsegment spec: 2.375rem, 0.875rem text, quiet edge, chevron selects ---
+// --- Form controls: 2.375rem, 0.875rem text, quiet edge, chevron selects ---
 .form-field-input,
 .form-field-dropdown {
   height: 2.375rem !important;
@@ -9,8 +9,8 @@
   font-weight: 500 !important;
   color: var(--tableText);
   background-color: var(--navigation) !important;
-  border: 1px solid var(--nf-border-strong, var(--inputBorder)) !important;
-  border-radius: var(--radius-control, 0.45rem) !important;
+  border: 1px solid var(--zac-border-strong, var(--inputBorder)) !important;
+  border-radius: var(--zac-radius-control) !important;
   box-sizing: border-box;
 
   &:focus {
@@ -31,13 +31,64 @@
   cursor: pointer;
 }
 
+// --- Comma/space separated chips field (e.g. JWT signer scopes): one bordered box, text centred in it ---
+:host ::ng-deep lib-chips-input {
+  display: flex;
+  align-items: center;
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 2.375rem;
+  padding: 0 0.5rem 0 0.75rem;
+  font-size: 0.875rem;
+  background: var(--navigation);
+  border: 1px solid var(--zac-border-strong, var(--inputBorder));
+  border-radius: var(--zac-radius-control);
+
+  &.p-focus { border-color: var(--primaryColor); box-shadow: 0 0 0 0.1875rem color-mix(in srgb, var(--primaryColor) 18%, transparent); }
+  .p-chips-multiple-container { min-height: 2.25rem; }
+  .p-chips-token {
+    margin: 0.1875rem 0.375rem 0.1875rem 0;
+    padding: 0.125rem 0.375rem 0.125rem 0.625rem;
+    font-size: 0.8125rem;
+    font-weight: 500;
+    color: var(--tableText);
+    background: color-mix(in srgb, var(--primaryColor) 14%, var(--navigation));
+    border: 1px solid color-mix(in srgb, var(--primaryColor) 35%, var(--inputBorder));
+    border-radius: 0.4rem;
+  }
+  .p-chips-token-icon {
+    width: 1rem;
+    height: 1rem;
+    margin-left: 0.375rem;
+    font-size: 1rem;
+    color: var(--tableText) !important;
+    background: none;
+    border: 0;
+    opacity: 0.6;
+    &:hover { background: none; color: var(--red) !important; opacity: 1; }
+  }
+  .p-chips-input-token { align-items: center; }
+  .p-chips-input-token input {
+    width: 100%;
+    height: 2.25rem !important;
+    padding: 0 !important;
+    font-size: 0.875rem;
+    color: var(--tableText);
+    background: transparent !important;
+    border: 0 !important;
+    border-radius: 0 !important;
+    box-shadow: none !important;
+    &::placeholder { color: var(--subText); font-weight: 400; }
+  }
+}
+
 // --- Chips (attribute selector + its dropdown) ---
 :host ::ng-deep lib-tag-selector {
   .select2-container .select2-selection--multiple {
     min-height: 2.375rem;
     background: var(--navigation);
-    border: 1px solid var(--nf-border-strong, var(--inputBorder));
-    border-radius: var(--radius-control, 0.45rem);
+    border: 1px solid var(--zac-border-strong, var(--inputBorder));
+    border-radius: var(--zac-radius-control);
     overflow: visible;
   }
 
@@ -94,8 +145,8 @@
       inset: 0 !important;
       color: transparent !important;
       pointer-events: none;
-      background: color-mix(in srgb, var(--green) 16%, var(--navigation)) !important;
-      border-color: color-mix(in srgb, var(--green) 40%, var(--inputBorder)) !important;
+      background: color-mix(in srgb, var(--lt-positive, #16a34a) 14%, var(--navigation)) !important;
+      border-color: color-mix(in srgb, var(--lt-positive, #16a34a) 40%, var(--inputBorder)) !important;
     }
 
     &.tag-name { border-color: transparent !important; color: var(--tableText) !important; background: transparent !important; }
@@ -133,14 +184,14 @@
     }
   }
 
-  .nf-select2-dropdown,
-  .nf-select2-dropdown.select2-dropdown--below,
-  .nf-select2-dropdown.select2-dropdown--below.withBorder {
+  .zac-select2-dropdown,
+  .zac-select2-dropdown.select2-dropdown--below,
+  .zac-select2-dropdown.select2-dropdown--below.withBorder {
     width: 100%;
     margin-top: 0.25rem;
     background: var(--navigation);
-    border: 1px solid var(--nf-border-strong, var(--inputBorder)) !important;
-    border-radius: var(--radius-control, 0.45rem);
+    border: 1px solid var(--zac-border-strong, var(--inputBorder)) !important;
+    border-radius: var(--zac-radius-control);
     box-shadow: 0 0.5rem 1.5rem var(--shadow, rgba(0, 0, 0, 0.12));
     color: var(--tableText);
 
@@ -163,8 +214,8 @@
       }
 
       &.attag {
-        background: color-mix(in srgb, var(--green) 16%, var(--navigation));
-        border-color: color-mix(in srgb, var(--green) 40%, var(--inputBorder));
+        background: color-mix(in srgb, var(--lt-positive, #16a34a) 14%, var(--navigation));
+        border-color: color-mix(in srgb, var(--lt-positive, #16a34a) 40%, var(--inputBorder));
       }
 
       &.tag-name { color: var(--tableText); }
@@ -194,7 +245,7 @@
     background: transparent !important;
     color: var(--primaryColor);
     border: 1px dashed color-mix(in srgb, var(--primaryColor) 45%, var(--inputBorder));
-    border-radius: var(--radius-control, 0.45rem);
+    border-radius: var(--zac-radius-control);
     font-size: 0.8125rem;
     font-weight: 600;
     cursor: pointer;
@@ -249,8 +300,8 @@
       font-size: 0.875rem;
       font-weight: 500;
       background: var(--navigation);
-      border: 1px solid var(--nf-border-strong, var(--inputBorder));
-      border-radius: var(--radius-control, 0.45rem);
+      border: 1px solid var(--zac-border-strong, var(--inputBorder));
+      border-radius: var(--zac-radius-control);
       box-sizing: border-box;
     }
   }
@@ -273,7 +324,7 @@
 }
 
 // --- Aside action buttons: enrollment actions (qr-code) and Enable / Disable identity ---
-// Secondary-button spec (as in Customer Connect): tinted surface, 1px border, icon + label; danger = red outline.
+// Secondary buttons: tinted surface, 1px border, icon + label; danger = red outline.
 :host ::ng-deep {
   .qr-code-container {
     align-items: stretch;
@@ -302,8 +353,8 @@
     text-transform: none;
     color: var(--btn-tone);
     background: color-mix(in srgb, var(--tableText) 3.5%, var(--navigation));
-    border: 1px solid var(--nf-border-strong, var(--inputBorder));
-    border-radius: var(--inputBorderRadius);
+    border: 1px solid var(--zac-border-strong, var(--inputBorder));
+    border-radius: var(--zac-radius-control);
     box-shadow: none;
     filter: none;
     transform: none;
@@ -362,4 +413,302 @@
 :host ::ng-deep lib-form-associated-group + lib-form-associated-group {
   padding-top: 1.25rem;
   border-top: 1px solid var(--inputBorder);
+}
+
+// --- Configuration data card: header (title + Form/JSON switch) over the schema-driven editor ---
+.cfg-data {
+  border: 1px solid var(--zac-border-strong, var(--inputBorder));
+  border-radius: var(--zac-radius-card);
+  background: var(--navigation);
+
+  &[hidden] { display: none; }
+}
+
+.cfg-data-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 0.625rem 0.875rem;
+  background: color-mix(in srgb, var(--tableText) 3%, var(--navigation));
+  border-bottom: 1px solid var(--inputBorder);
+  border-radius: var(--zac-radius-card) var(--zac-radius-card) 0 0;
+}
+
+.cfg-data-title { font-size: 0.875rem; font-weight: 700; color: var(--tableText); }
+
+.cfg-data > lib-config-editor, .cfg-data > :not(.cfg-data-head) { display: block; padding: 1rem; }
+
+// --- Schema-driven config editor (lib-config-editor): sectioned cards, two-column fields, form-field controls ---
+:host ::ng-deep lib-config-editor {
+  // fields flow in two columns; wide or composite widgets take the full row
+  .form-field-extended-fields,
+  .object-main-content {
+    display: grid !important;
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 1.5rem 2rem !important;
+    padding: 0 !important;
+    background: transparent !important;
+    align-items: start;
+
+
+    > lib-object,
+    > lib-text-list-input,
+    > lib-checkbox-list-input,
+    > lib-forwarding-config,
+    > lib-protocol-address-port-input,
+    > lib-port-ranges,
+    > .save-button { grid-column: 1 / -1; }
+  }
+  .form-field-extended-fields[hidden] { display: none !important; }
+
+  label {
+    display: block;
+    margin: 0 0 0.375rem;
+    font-size: 0.8125rem;
+    font-weight: 600;
+    text-transform: none;
+    letter-spacing: 0;
+    color: var(--tableText) !important;
+  }
+
+  input:not([type='checkbox']):not([type='radio']),
+  select,
+  textarea {
+    width: 100%;
+    height: 2.375rem;
+    padding: 0 0.75rem;
+    font-size: 0.875rem;
+    font-weight: 500;
+    color: var(--tableText);
+    background: var(--navigation) !important;
+    border: 1px solid var(--zac-border-strong, var(--inputBorder));
+    border-radius: var(--zac-radius-control);
+    box-sizing: border-box;
+
+    &::placeholder { color: var(--subText); font-weight: 400; }
+    &:focus {
+      border-color: var(--primaryColor);
+      box-shadow: 0 0 0 0.1875rem color-mix(in srgb, var(--primaryColor) 18%, transparent);
+      outline: none;
+    }
+    &.error { border-color: var(--red); }
+  }
+
+  select {
+    appearance: none;
+    -webkit-appearance: none;
+    padding-right: 2rem;
+    background: var(--navigation) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%238a93a5' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E") no-repeat right 0.6rem center / 1rem !important;
+    cursor: pointer;
+  }
+
+  textarea { height: auto; padding: 0.5rem 0.75rem; }
+
+  // comma-separated chips field: one box, the inner input is bare
+  lib-chips-input {
+    min-height: 2.375rem;
+    padding: 0 0.5rem;
+    font-size: 0.875rem;
+    border: 1px solid var(--zac-border-strong, var(--inputBorder));
+    border-radius: var(--zac-radius-control);
+    &.p-focus { border-color: var(--primaryColor); box-shadow: 0 0 0 0.1875rem color-mix(in srgb, var(--primaryColor) 18%, transparent); }
+    .p-chips-input-token input {
+      height: 2.25rem !important;
+      padding: 0 !important;
+      background: transparent !important;
+      border: 0 !important;
+      border-radius: 0 !important;
+      box-shadow: none !important;
+    }
+    .p-chips-token { background: color-mix(in srgb, var(--primaryColor) 14%, var(--navigation)); color: var(--tableText); border: 1px solid color-mix(in srgb, var(--primaryColor) 35%, var(--inputBorder)); font-weight: 500; }
+    .p-chips-token-icon { color: var(--tableText) !important; border-color: currentColor; }
+  }
+
+  // groups (HTTP checks, Listen options...): a section head with a rule and a chevron, fields below
+  .wrapper {
+    margin: 0 !important;
+    padding: 0 !important;
+    gap: 0 !important;
+    background: transparent !important;
+    border: 0;
+    border-radius: 0;
+
+    .object-header-title { padding-bottom: 0.5rem; border-bottom: 1px solid var(--inputBorder); }
+    .object-label { margin: 0; font-size: 0.8125rem; font-weight: 700; color: var(--tableText) !important; }
+    .object-main-content { margin-top: 1.25rem; &[hidden] { display: none !important; } }
+    // everything inside a group (its fields and its sub-groups) sits in one shaded, bordered container
+    .object-main-content {
+      padding: 1.25rem !important;
+      background: var(--zac-surface-nested) !important;
+      border: 1px solid color-mix(in srgb, var(--zac-border-strong) 45%, var(--navigation));
+      border-radius: var(--zac-radius-card);
+    }
+
+    // header: title with the chevron at the far right; the added items list sits right under it
+    .object-header-title { justify-content: flex-start; gap: 0.625rem; padding-bottom: 0.75rem; }
+    .expand-toggle { margin-left: auto !important; }
+    .added-count {
+      padding: 0.0625rem 0.5rem;
+      font-size: 0.75rem;
+      font-weight: 600;
+      white-space: nowrap;
+      color: var(--tableText);
+      background: color-mix(in srgb, var(--primaryColor) 12%, var(--navigation));
+      border: 1px solid color-mix(in srgb, var(--primaryColor) 30%, var(--inputBorder));
+      border-radius: 999px;
+    }
+    .added-items-list { margin: 0.75rem 0 0 !important; }
+    .object-list-items-container { flex-direction: row !important; align-items: center; }
+
+    .expand-toggle { color: var(--tableText); }
+
+    // items already added to a list are chips; the empty state is a plain muted note
+    .object-list-items-container {
+      display: flex !important;
+      flex-direction: row !important;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      padding: 0 !important;
+      background: transparent !important;
+      border: 0 !important;
+    }
+    .none-added-label {
+      padding: 0 !important;
+      font-size: 0.8125rem;
+      color: color-mix(in srgb, var(--tableText) 78%, var(--navigation)) !important;
+      opacity: 1 !important;
+      user-select: none;
+    }
+    .object-list-item {
+      gap: 0.375rem;
+      padding: 0.1875rem 0.625rem 0.1875rem 0.375rem;
+      background: color-mix(in srgb, var(--primaryColor) 14%, var(--navigation));
+      border: 1px solid color-mix(in srgb, var(--primaryColor) 35%, var(--inputBorder));
+      border-radius: 0.4rem;
+    }
+    .preview-name { margin: 0 !important; font-size: 0.8125rem; font-weight: 600; color: var(--tableText) !important; }
+    .icon-clear { color: var(--tableText) !important; &:hover { color: var(--red) !important; } }
+    .save-button {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: fit-content;
+      min-width: 0;
+      height: 2.125rem;
+      margin: 0.25rem 0 0 !important;
+      padding: 0 1rem;
+      color: var(--primaryColor);
+      background: transparent;
+      border: 1px dashed color-mix(in srgb, var(--primaryColor) 45%, var(--inputBorder));
+      border-radius: var(--zac-radius-control);
+      font-size: 0.8125rem;
+      font-weight: 600;
+      &:hover { background: color-mix(in srgb, var(--primaryColor) 8%, transparent); }
+    }
+  }
+
+  // yes/no switch as a two-segment control (No | Yes), the active side filled
+  .toggle {
+    display: inline-flex !important;
+    align-items: center;
+    gap: 0.125rem;
+    float: none !important;
+    width: auto !important;
+    min-width: 0 !important;
+    height: 2.125rem !important;
+    padding: 0.1875rem !important;
+    margin: 0 !important;
+    background: var(--navigation) !important;
+    border: 1px solid var(--zac-border-strong, var(--inputBorder)) !important;
+    border-radius: var(--zac-radius-control) !important;
+    cursor: pointer;
+    box-sizing: border-box;
+
+    .switch { display: none !important; }
+    .yes, .no {
+      position: static !important;
+      display: inline-flex !important;
+      align-items: center;
+      justify-content: center;
+      min-width: 2.5rem;
+      height: 100%;
+      margin: 0 !important;
+      padding: 0 0.625rem;
+      font-size: 0.75rem;
+      font-weight: 600;
+      text-transform: none;
+      color: color-mix(in srgb, var(--tableText) 78%, var(--navigation)) !important;
+      border-radius: var(--zac-radius-nested);
+    }
+    &.on .yes, &:not(.on) .no { background: var(--primaryColor) !important; color: var(--offWhite_ALWAYS, #fff) !important; }
+    &:focus-visible { outline: 0.125rem solid var(--primaryColor); outline-offset: 0.125rem; }
+  }
+
+  // collapsible rows use a drawn chevron instead of the icon-font glyph
+  .expand-toggle {
+    width: 1rem;
+    height: 1rem;
+    margin: 0 !important;
+    font-size: 0;
+    transform: none !important;
+    &::before {
+      content: '';
+      display: block;
+      width: 1rem;
+      height: 1rem;
+      background: currentColor;
+      -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E") center / contain no-repeat;
+      mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E") center / contain no-repeat;
+      transform: rotate(-90deg);
+      transition: transform 0.15s ease;
+    }
+    &.open::before { transform: none; }
+  }
+  .object-header-title { height: auto; min-height: 1.75rem; }
+
+  // protocol / address / port line and the forward-* options
+  .grid.addressFull { grid-template-columns: 6.5rem minmax(0, 1fr) 6.5rem; gap: 0.75rem; align-items: start; }
+  .forwarding-config-container {
+    align-items: stretch;
+    gap: 1rem;
+    .forwarding-config-toggles {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 1rem;
+      align-items: start;
+    }
+    .forwarding-config-allowed-inputs { gap: 1rem; }
+    * { width: auto; }
+    input:not([type='checkbox']), select, lib-chips-input { width: 100%; }
+  }
+  .forwarding-config-toggles > * { display: flex; flex-direction: column; gap: 0.25rem; }
+  .string-input-container, .number-input-container, .selector-input-container { margin: 0 !important; }
+  .label-container { margin: 0 0 0.375rem !important; }
+  .disabled { opacity: 1; }
+  .disabled input, .disabled select { opacity: 0.55; }
+
+  // checkbox list (allowed protocols)
+  .boxlabel { position: static; padding: 0; font-size: 0.875rem; font-weight: 500; text-transform: none; color: var(--tableText); }
+  input.jsonEntry.checkbox {
+    appearance: none;
+    -webkit-appearance: none;
+    flex: none;
+    width: 1.125rem;
+    height: 1.125rem;
+    margin: 0 0.5rem 0 0;
+    padding: 0;
+    position: static;
+    vertical-align: middle;
+    background: var(--navigation) !important;
+    border: 1.5px solid var(--zac-border-strong, var(--inputBorder)) !important;
+    border-radius: 0.25rem;
+    cursor: pointer;
+
+    &:checked {
+      background: var(--primaryColor) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='3.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12.5l4.5 4.5L19 7.5'/%3E%3C/svg%3E") center / 0.75rem no-repeat !important;
+      border-color: var(--primaryColor) !important;
+    }
+    &:focus-visible { outline: 0.125rem solid var(--primaryColor); outline-offset: 0.125rem; }
+  }
 }

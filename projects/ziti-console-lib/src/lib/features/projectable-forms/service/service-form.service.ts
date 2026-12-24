@@ -72,6 +72,9 @@ export class ServiceFormService {
     routers: any = [];
     configDataLabel = 'Configuration Form';
     attachLabel = 'Create and Attach';
+    // V2 only: configs created through this form are removed again unless the service is saved
+    cleanupCreatedConfigs = false;
+    createdConfigIds: string[] = [];
     errors: any = {};
     selectedRouterId: string = '';
     selectedRouter: any;
@@ -149,6 +152,7 @@ export class ServiceFormService {
 
         return prom.then(async (result: any) => {
             const id = isUpdate ? formData.id : (result?.data?.id || result?.id);
+            this.createdConfigIds = [];
             let svc = await this.zitiService.getSubdata('services', id, '').then((svcData) => {
                 return svcData.data;
             });
@@ -478,6 +482,7 @@ export class ServiceFormService {
             if (!isEmpty(configId)) {
                 this.saveDisabled = false;
                 this.formData.configs.push(configId);
+                this.createdConfigIds.push(configId);
                 this.addedConfigs.push(newConfig);
                 this.addedConfigs = [...this.addedConfigs];
                 this.getConfigs();
@@ -540,11 +545,28 @@ export class ServiceFormService {
             });
             this.formData.configs = newConfigs;
             this.addedConfigs = newConfigItems;
+            if (this.cleanupCreatedConfigs && this.createdConfigIds.includes(configToRemove.id)) {
+                this.deleteCreatedConfigs([configToRemove.id]);
+            }
             if (this.selectedConfigId === 'preview' && configToRemove.name === this.selectedConfigName) {
                 this.selectedConfigId = '';
                 this.selectedConfigTypeId = '';
             }
         }
+    }
+
+    // Deletes configs that were created here and never saved with a service; failures are ignored (best effort).
+    deleteCreatedConfigs(ids: string[]) {
+        this.createdConfigIds = this.createdConfigIds.filter((id) => !ids.includes(id));
+        return Promise.all(ids.map((id) => this.zitiService.delete('configs', id).catch(() => undefined))).then(() => this.getConfigs());
+    }
+
+    discardCreatedConfigs() {
+        if (this.cleanupCreatedConfigs && this.createdConfigIds.length) {
+            return this.deleteCreatedConfigs([...this.createdConfigIds]);
+        }
+        this.createdConfigIds = [];
+        return Promise.resolve();
     }
 
     async configChanged(resetData = true) {

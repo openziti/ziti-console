@@ -111,10 +111,9 @@
   border: 1px solid color-mix(in srgb, var(--fph-tone) 30%, var(--inputBorder));
   border-radius: 999px;
 
-  &.verified { --fph-tone: var(--green); }
   &.unreg { --fph-tone: var(--red); }
   &.warning, &.unknown { --fph-tone: var(--highlighted, #d9930d); }
-  &.online { --fph-tone: var(--lt-positive, #16a34a); color: var(--lt-positive-text, #166534); }
+  &.online, &.verified { --fph-tone: var(--lt-positive, #16a34a); color: var(--lt-positive-text, #166534); }
   &.offline { --fph-tone: var(--tableText); }
 }
 

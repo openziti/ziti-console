@@ -33,6 +33,8 @@ export type TokenTone = 'blue' | 'green' | 'violet' | 'amber' | 'neutral';
 })
 export class TokenComboComponent implements ControlValueAccessor, OnChanges, OnDestroy {
   @Input() placeholder = '';
+  // Accessible name for the search input; pass the visible row label.
+  @Input() ariaLabel = '';
   @Input() suggestions: string[] = [];
   // Debounce before emitting `search`; 0 for local lists, ~250 for an API-backed typeahead.
   @Input() searchDelay = 200;

@@ -1,4 +1,4 @@
-import {Component, EventEmitter, Input, Output, ViewChild, ViewContainerRef} from '@angular/core';
+import {Component, ElementRef, EventEmitter, Input, Output, ViewChild, ViewContainerRef} from '@angular/core';
 
 @Component({
     selector: 'lib-object',
@@ -7,21 +7,24 @@ import {Component, EventEmitter, Input, Output, ViewChild, ViewContainerRef} fro
       <div class="object-header-container">
         <div class="object-header-title" (click)="toggleOpen($event, 'header')">
           <label class="object-label" for="schema_{{parentage?parentage+'_':''}}{{_idName}}"  [ngStyle]="{'color': labelColor}">{{_fieldName}}</label>
+          @if (isV2 && showAdd && addedItems?.length) {
+            <span class="added-count">{{ addedItems.length }} added</span>
+          }
           <div class="expand-toggle" [ngClass]="{open: open}"></div>
         </div>
-        <div class="added-items-list" [hidden]="!open || !showAdd">
-          <div class="object-list-items-container">
-            @if (!addedItems || addedItems.length <= 0) {
-              <span class="none-added-label">NONE ADDED...</span>
-            }
-            @for (item of addedItems; track item; let i = $index) {
-              <div (click)="itemClicked(item, i)" class="object-list-item clickable">
-                <div class="icon-clear" (click)="removeItemClicked(item, i)"></div>
-                <span class="preview-name" matTooltip="" matTooltipPosition="below">{{ _fieldName + '_item_' + i  }}</span>
-              </div>
-            }
-          </div>
+      <div class="added-items-list" [hidden]="!open || !showAdd">
+        <div class="object-list-items-container">
+          @if (!addedItems || addedItems.length <= 0) {
+            <span class="none-added-label">{{ isV2 ? 'None added' : 'NONE ADDED...' }}</span>
+          }
+          @for (item of addedItems; track item; let i = $index) {
+            <div (click)="itemClicked(item, i)" class="object-list-item clickable">
+              <div class="icon-clear" (click)="removeItemClicked(item, i)"></div>
+              <span class="preview-name" matTooltip="" matTooltipPosition="below">{{ isV2 ? itemLabel(item, i) : _fieldName + '_item_' + i }}</span>
+            </div>
+          }
         </div>
+      </div>
       </div>
       <div class="object-main-content" [hidden]="!open">
         <ng-container #wrappercontents></ng-container>
@@ -53,8 +56,29 @@ export class ObjectComponent {
   @Output() itemSelected: EventEmitter<any> = new EventEmitter<any>();
   @Output() itemRemoved: EventEmitter<any> = new EventEmitter<any>();
 
-  constructor() {
+  private _isV2?: boolean;
+
+  constructor(private el: ElementRef<HTMLElement>) {
   }
+
+  // V2 form shell only; legacy forms keep the generic item name and no count
+  get isV2(): boolean {
+    return this._isV2 ||= !!this.el.nativeElement.closest('.form-shell-wrapper');
+  }
+
+  // shows the values entered for an added item instead of a generic name
+  itemLabel(item: any, index: number): string {
+    const values: string[] = [];
+    const collect = (data: any) => {
+      if (data === null || data === undefined || data === '') return;
+      if (Array.isArray(data)) data.forEach(collect);
+      else if (typeof data === 'object') Object.values(data).forEach(collect);
+      else values.push(String(data));
+    };
+    collect(item);
+    return values.length ? values.join(' · ') : this._fieldName + '_item_' + index;
+  }
+
   addClicked() {
     this.itemAdded.emit(true);
   }

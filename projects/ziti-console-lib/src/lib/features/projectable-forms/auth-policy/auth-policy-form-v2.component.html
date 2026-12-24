@@ -1,0 +1,186 @@
+<div class="projectable-form-wrapper form-shell-wrapper"
+  (keyup.enter)="save($event)"
+  (keyup.escape)="closeModal(false)"
+  tabindex="0"
+  [class.projectable-form-hidden]="!dataInit"
+  >
+  <div class="form-shell-top">
+    <lib-form-page-header
+      backLabel="Back to Auth Policies"
+      [heading]="formData.id ? 'Edit auth policy' : 'Create auth policy'"
+      [name]="formData.id ? (initData?.name || formData.name) : ''"
+      (back)="headerActionRequested({name: 'close'})"
+      >
+      <lib-form-segmented ariaLabel="Form view" [options]="viewOptions" [value]="formView" (valueChange)="formView = $event"></lib-form-segmented>
+      @if (!useStrictReadonlyForm) {
+        @for (action of headerMoreActions; track action.name) {
+          <button type="button" class="hdr-btn" (click)="headerActionRequested(action)">{{action.label}}</button>
+        }
+      }
+      @if (!useStrictReadonlyForm) {
+        @if (saveMenuActions.length > 1) {
+          <lib-multi-action-button
+            [actions]="saveMenuActions"
+            (actionRequested)="onSaveMenuAction($event)"
+          ></lib-multi-action-button>
+        } @else {
+          <button type="button" class="hdr-save" [class.disabled]="svc.saveDisabled || formDataInvalid || formPermissionSaveDisabled" [attr.title]="formPermissionSaveTooltip || null" (click)="!(svc.saveDisabled || formDataInvalid || formPermissionSaveDisabled) && headerActionRequested({name: 'save'})">Save</button>
+        }
+      }
+    </lib-form-page-header>
+  </div>
+  <ng-content select="[slot=tabs-slot]"></ng-content>
+  <div class="form-shell-container projectable-form-container" #formContainer>
+    @if (formView === 'simple') {
+      <div class="form-shell-page form-shell-grid">
+        <div class="form-shell-main">
+          <lib-form-section>
+            <lib-form-row label="Auth Policy Name" [badge]="useStrictReadonlyForm ? '' : 'required'" forId="authPolicyName" [error]="errors['name'] ? 'Name is required' : ''">
+              <input
+                id="authPolicyName"
+                class="form-field-input"
+                placeholder="Name this Auth Policy"
+                [ngClass]="{error: errors['name']}"
+                [attr.aria-invalid]="!!errors['name']"
+                [(ngModel)]="formData.name"
+                autofocus
+                #nameFieldInput
+                [disabled]="useStrictReadonlyForm"
+                />
+            </lib-form-row>
+          </lib-form-section>
+          <lib-form-section heading="Primary Authentication">
+            <div class="ap-toggles">
+            <lib-form-row label="Cert" hint="Allow x509 certificate based authentication">
+              <lib-form-segmented ariaLabel="Allowed" [options]="yesNo" [value]="!!(formData.primary.cert.allowed)" [disabled]="useStrictReadonlyForm" (valueChange)="toggleCertAllowed()"></lib-form-segmented>
+            </lib-form-row>
+            <lib-form-row label="Ext JWT" hint="Allow externally signed JWT bearer tokens">
+              <lib-form-segmented ariaLabel="Allowed" [options]="yesNo" [value]="!!(formData.primary.extJwt.allowed)" [disabled]="false" (valueChange)="toggleExtJwtAllowed()"></lib-form-segmented>
+            </lib-form-row>
+            <lib-form-row label="UPDB" hint="Allow authentication via a traditional &quot;Username Password Database&quot;">
+              <lib-form-segmented ariaLabel="Allowed" [options]="yesNo" [value]="!!(formData.primary.updb.allowed)" [disabled]="false" (valueChange)="toggleUpdbAllowed()"></lib-form-segmented>
+            </lib-form-row>
+            </div>
+          </lib-form-section>
+          @if (formData.primary.cert.allowed) {
+            <lib-form-section heading="Cert Options">
+              <lib-form-row label="Allow Expired Certificates" hint="Allow expired client certificates to authenticate">
+                <lib-form-segmented ariaLabel="Allow" [options]="yesNo" [value]="!!(formData.primary.cert.allowExpiredCerts)" [disabled]="false" (valueChange)="toggleAllowExpiredCerts()"></lib-form-segmented>
+              </lib-form-row>
+            </lib-form-section>
+          }
+          @if (formData.primary.extJwt.allowed) {
+            <lib-form-section heading="Ext JWT Options">
+              <lib-form-row label="Allowed JWT Signers" hint="Choose which External JWT Signers may be used for authentication">
+                <lib-token-combo
+                  ariaLabel="Allowed JWT Signers"
+                  [maxVisibleChips]="3"
+                  chipOptions
+                  keepChosenVisible
+                  [filterSuggestionsLocally]="true"
+                  [searchDelay]="0"
+                  [ngModel]="allowedSignerTokens"
+                  (ngModelChange)="onAllowedSignersChange($event)"
+                  [suggestions]="signerSuggestions"
+                  [toneFor]="signerTone"
+                  [disabled]="useStrictReadonlyForm"
+                  placeholder="Select which External JWT Signers to allow"
+                ></lib-token-combo>
+              </lib-form-row>
+            </lib-form-section>
+          }
+          @if (formData.primary.updb.allowed) {
+            <lib-form-section heading="UPDB Options">
+              <div class="ap-toggles">
+                <lib-form-row label="Minimum Length">
+                  <input class="form-field-input" placeholder="Enter a numeric value" type="number" [(ngModel)]="formData.primary.updb.minPasswordLength"/>
+                </lib-form-row>
+                <lib-form-row label="Max Attempts">
+                  <input class="form-field-input" placeholder="Enter a numeric value" type="number" [(ngModel)]="formData.primary.updb.maxAttempts"/>
+                </lib-form-row>
+                <lib-form-row label="Lockout Duration (min)">
+                  <input class="form-field-input" placeholder="Enter time in min" type="number" [(ngModel)]="formData.primary.updb.lockoutDurationMinutes"/>
+                </lib-form-row>
+              </div>
+              <div class="ap-toggles">
+                  <lib-form-row label="Mixed Case" hint="Require upper and lower case characters">
+                    <lib-form-segmented ariaLabel="Require" [options]="yesNo" [value]="!!(formData.primary.updb.requireMixedCase)" [disabled]="false" (valueChange)="toggleUpdbMixed()"></lib-form-segmented>
+                  </lib-form-row>
+                  <lib-form-row label="Numeric" hint="Require numerical characters 0-9">
+                    <lib-form-segmented ariaLabel="Require" [options]="yesNo" [value]="!!(formData.primary.updb.requireNumericChar)" [disabled]="false" (valueChange)="toggleUpdbNumeric()"></lib-form-segmented>
+                  </lib-form-row>
+                  <lib-form-row label="Special" hint="Require special (non-alpha numeric) characters. ie. !%$@*">
+                    <lib-form-segmented ariaLabel="Require" [options]="yesNo" [value]="!!(formData.primary.updb.requireSpecialChar)" [disabled]="false" (valueChange)="toggleUpdbSpecial()"></lib-form-segmented>
+                  </lib-form-row>
+              </div>
+            </lib-form-section>
+          }
+          <ng-content select="[slot=column-1-slot-1]"></ng-content>
+          <button type="button" class="more-link" [attr.aria-expanded]="showMore" (click)="showMore = !showMore; showMoreChanged(showMore)">
+            <svg [class.open]="showMore" aria-hidden="true" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6" /></svg>
+            Show More Options
+          </button>
+          <div class="form-shell-main" [hidden]="!showMore">
+            <lib-form-section>
+              <lib-form-row label="Custom Tags" [badge]="'optional'">
+                <lib-custom-tags [(tags)]="formData.tags" [readOnly]="useStrictReadonlyForm"></lib-custom-tags>
+              </lib-form-row>
+            </lib-form-section>
+          </div>
+        </div>
+        <aside class="form-shell-aside">
+          <lib-form-summary
+            [rows]="summaryRows"
+            [isNew]="!formData.id"
+          ></lib-form-summary>
+          <ng-content select="[slot=column-2-slot-1]"></ng-content>
+          <lib-form-section heading="Secondary Authentication">
+            <lib-form-row label="TOTP MFA" hint="Require authenticating clients to have TOTP MFA enabled (Time-based, One-Time Password)">
+              <lib-form-segmented ariaLabel="Require TOTP" [options]="yesNo" [value]="!!(formData.secondary.requireTotp)" [disabled]="false" (valueChange)="toggleRequireTotp()"></lib-form-segmented>
+            </lib-form-row>
+            <lib-form-row label="JWT Signer" [badge]="'optional'" hint="Require every client request to have a JWT from the specified External JTW Signer in the HTTP Authentication header">
+              <lib-form-picker
+                ariaLabel="JWT Signer"
+                placeholder="Select JWT Signer..."
+                searchPlaceholder="Type to filter JWT signers…"
+                [options]="svc.jwtSigners"
+                [value]="formData.secondary.requireExtJwtSigner"
+                [showClear]="true"
+                [filterLocally]="false"
+                [disabled]="useStrictReadonlyForm"
+                (valueChange)="formData.secondary.requireExtJwtSigner = $event; secondaryJwtSignerChanged($event)"
+                (filterChange)="jwtSignersFilterChangedDebounced($event)"
+              ></lib-form-picker>
+            </lib-form-row>
+          </lib-form-section>
+          @if (showApiCalls) {
+            <lib-form-section heading="API Calls">
+              <div class="api-actions">
+                @for (action of apiOptions; track action.id) {
+                  <button type="button" class="hdr-btn" (click)="apiActionRequested(action)">{{action.label}}</button>
+                }
+              </div>
+              <div class="api-url-row">
+                <input class="form-field-input" [value]="apiCallURL" readonly/>
+                <button type="button" class="url-copy icon-copy copy-text" aria-label="Copy URL" (click)="copyToClipboard(apiCallURL)"></button>
+              </div>
+              @if (formData) {
+                <lib-json-view [(data)]="apiData" [readOnly]="true" [showCopy]="true"></lib-json-view>
+              }
+            </lib-form-section>
+          }
+        </aside>
+      </div>
+    }
+    @if (formView === 'raw') {
+      <div class="form-shell-page">
+        @if (formData) {
+          <lib-json-view [(data)]="formData" [readOnly]="useStrictReadonlyForm"></lib-json-view>
+        }
+      </div>
+    }
+  </div>
+</div>
+@if (isLoading || !dataInit) {
+  <lib-loading-indicator [isLoading]="isLoading || !dataInit"></lib-loading-indicator>
+}
