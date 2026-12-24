@@ -1,8 +1,8 @@
 <div class="fp" (keydown)="onKeydown($event)">
-  <button type="button" class="fp-trigger" [class.is-open]="open" [disabled]="disabled" aria-haspopup="listbox" [attr.aria-expanded]="open" [attr.aria-label]="ariaLabel || null" (click)="toggle()">
+  <button #trigger type="button" class="fp-trigger" [class.is-open]="open" [disabled]="disabled" aria-haspopup="listbox" [attr.aria-expanded]="open" [attr.aria-label]="ariaLabel || null" (click)="toggle()">
     <span class="fp-value" [class.is-placeholder]="!selected">{{ selected ? selected[optionLabel] : placeholder }}</span>
     @if (showClear && selected && !disabled) {
-      <span class="fp-clear" role="button" tabindex="-1" aria-label="Clear selection" (click)="clear($event)">×</span>
+      <span class="fp-clear" role="button" tabindex="0" aria-label="Clear selection" (click)="clear($event)" (keydown.enter)="clear($event)" (keydown.space)="clear($event)">×</span>
     }
     <svg class="fp-chevron" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6" /></svg>
   </button>

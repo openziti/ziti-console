@@ -1,5 +1,5 @@
 // Shared look for the inputs, selects, chips, tags, lists and JSON editor inside redesigned forms; @use it from the form's stylesheet.
-// --- Controls follow the microsegment spec: 2.375rem, 0.875rem text, quiet edge, chevron selects ---
+// --- Form controls: 2.375rem, 0.875rem text, quiet edge, chevron selects ---
 .form-field-input,
 .form-field-dropdown {
   height: 2.375rem !important;
@@ -9,8 +9,8 @@
   font-weight: 500 !important;
   color: var(--tableText);
   background-color: var(--navigation) !important;
-  border: 1px solid var(--nf-border-strong, var(--inputBorder)) !important;
-  border-radius: var(--radius-control, 0.45rem) !important;
+  border: 1px solid var(--zac-border-strong, var(--inputBorder)) !important;
+  border-radius: var(--zac-radius-control) !important;
   box-sizing: border-box;
 
   &:focus {
@@ -41,8 +41,8 @@
   padding: 0 0.5rem 0 0.75rem;
   font-size: 0.875rem;
   background: var(--navigation);
-  border: 1px solid var(--nf-border-strong, var(--inputBorder));
-  border-radius: var(--radius-control, 0.45rem);
+  border: 1px solid var(--zac-border-strong, var(--inputBorder));
+  border-radius: var(--zac-radius-control);
 
   &.p-focus { border-color: var(--primaryColor); box-shadow: 0 0 0 0.1875rem color-mix(in srgb, var(--primaryColor) 18%, transparent); }
   .p-chips-multiple-container { min-height: 2.25rem; }
@@ -87,8 +87,8 @@
   .select2-container .select2-selection--multiple {
     min-height: 2.375rem;
     background: var(--navigation);
-    border: 1px solid var(--nf-border-strong, var(--inputBorder));
-    border-radius: var(--radius-control, 0.45rem);
+    border: 1px solid var(--zac-border-strong, var(--inputBorder));
+    border-radius: var(--zac-radius-control);
     overflow: visible;
   }
 
@@ -184,14 +184,14 @@
     }
   }
 
-  .nf-select2-dropdown,
-  .nf-select2-dropdown.select2-dropdown--below,
-  .nf-select2-dropdown.select2-dropdown--below.withBorder {
+  .zac-select2-dropdown,
+  .zac-select2-dropdown.select2-dropdown--below,
+  .zac-select2-dropdown.select2-dropdown--below.withBorder {
     width: 100%;
     margin-top: 0.25rem;
     background: var(--navigation);
-    border: 1px solid var(--nf-border-strong, var(--inputBorder)) !important;
-    border-radius: var(--radius-control, 0.45rem);
+    border: 1px solid var(--zac-border-strong, var(--inputBorder)) !important;
+    border-radius: var(--zac-radius-control);
     box-shadow: 0 0.5rem 1.5rem var(--shadow, rgba(0, 0, 0, 0.12));
     color: var(--tableText);
 
@@ -245,7 +245,7 @@
     background: transparent !important;
     color: var(--primaryColor);
     border: 1px dashed color-mix(in srgb, var(--primaryColor) 45%, var(--inputBorder));
-    border-radius: var(--radius-control, 0.45rem);
+    border-radius: var(--zac-radius-control);
     font-size: 0.8125rem;
     font-weight: 600;
     cursor: pointer;
@@ -300,8 +300,8 @@
       font-size: 0.875rem;
       font-weight: 500;
       background: var(--navigation);
-      border: 1px solid var(--nf-border-strong, var(--inputBorder));
-      border-radius: var(--radius-control, 0.45rem);
+      border: 1px solid var(--zac-border-strong, var(--inputBorder));
+      border-radius: var(--zac-radius-control);
       box-sizing: border-box;
     }
   }
@@ -324,7 +324,7 @@
 }
 
 // --- Aside action buttons: enrollment actions (qr-code) and Enable / Disable identity ---
-// Secondary-button spec (as in Customer Connect): tinted surface, 1px border, icon + label; danger = red outline.
+// Secondary buttons: tinted surface, 1px border, icon + label; danger = red outline.
 :host ::ng-deep {
   .qr-code-container {
     align-items: stretch;
@@ -353,8 +353,8 @@
     text-transform: none;
     color: var(--btn-tone);
     background: color-mix(in srgb, var(--tableText) 3.5%, var(--navigation));
-    border: 1px solid var(--nf-border-strong, var(--inputBorder));
-    border-radius: var(--inputBorderRadius);
+    border: 1px solid var(--zac-border-strong, var(--inputBorder));
+    border-radius: var(--zac-radius-control);
     box-shadow: none;
     filter: none;
     transform: none;
@@ -417,8 +417,8 @@
 
 // --- Configuration data card: header (title + Form/JSON switch) over the schema-driven editor ---
 .cfg-data {
-  border: 1px solid var(--nf-border-strong, var(--inputBorder));
-  border-radius: 0.625rem;
+  border: 1px solid var(--zac-border-strong, var(--inputBorder));
+  border-radius: var(--zac-radius-card);
   background: var(--navigation);
 
   &[hidden] { display: none; }
@@ -432,7 +432,7 @@
   padding: 0.625rem 0.875rem;
   background: color-mix(in srgb, var(--tableText) 3%, var(--navigation));
   border-bottom: 1px solid var(--inputBorder);
-  border-radius: 0.625rem 0.625rem 0 0;
+  border-radius: var(--zac-radius-card) var(--zac-radius-card) 0 0;
 }
 
 .cfg-data-title { font-size: 0.875rem; font-weight: 700; color: var(--tableText); }
@@ -482,8 +482,8 @@
     font-weight: 500;
     color: var(--tableText);
     background: var(--navigation) !important;
-    border: 1px solid var(--nf-border-strong, var(--inputBorder));
-    border-radius: var(--radius-control, 0.45rem);
+    border: 1px solid var(--zac-border-strong, var(--inputBorder));
+    border-radius: var(--zac-radius-control);
     box-sizing: border-box;
 
     &::placeholder { color: var(--subText); font-weight: 400; }
@@ -510,8 +510,8 @@
     min-height: 2.375rem;
     padding: 0 0.5rem;
     font-size: 0.875rem;
-    border: 1px solid var(--nf-border-strong, var(--inputBorder));
-    border-radius: var(--radius-control, 0.45rem);
+    border: 1px solid var(--zac-border-strong, var(--inputBorder));
+    border-radius: var(--zac-radius-control);
     &.p-focus { border-color: var(--primaryColor); box-shadow: 0 0 0 0.1875rem color-mix(in srgb, var(--primaryColor) 18%, transparent); }
     .p-chips-input-token input {
       height: 2.25rem !important;
@@ -537,11 +537,12 @@
     .object-header-title { padding-bottom: 0.5rem; border-bottom: 1px solid var(--inputBorder); }
     .object-label { margin: 0; font-size: 0.8125rem; font-weight: 700; color: var(--tableText) !important; }
     .object-main-content { margin-top: 1.25rem; &[hidden] { display: none !important; } }
-    // everything inside a group (its fields and its sub-groups) sits behind one guide line
+    // everything inside a group (its fields and its sub-groups) sits in one shaded, bordered container
     .object-main-content {
-      margin-left: 0.5rem;
-      padding-left: 1.5rem !important;
-      border-left: 2px solid var(--inputBorder);
+      padding: 1.25rem !important;
+      background: var(--zac-surface-nested) !important;
+      border: 1px solid color-mix(in srgb, var(--zac-border-strong) 45%, var(--navigation));
+      border-radius: var(--zac-radius-card);
     }
 
     // header: title with the chevron at the far right; the added items list sits right under it
@@ -600,7 +601,7 @@
       color: var(--primaryColor);
       background: transparent;
       border: 1px dashed color-mix(in srgb, var(--primaryColor) 45%, var(--inputBorder));
-      border-radius: var(--radius-control, 0.45rem);
+      border-radius: var(--zac-radius-control);
       font-size: 0.8125rem;
       font-weight: 600;
       &:hover { background: color-mix(in srgb, var(--primaryColor) 8%, transparent); }
@@ -619,8 +620,8 @@
     padding: 0.1875rem !important;
     margin: 0 !important;
     background: var(--navigation) !important;
-    border: 1px solid var(--nf-border-strong, var(--inputBorder)) !important;
-    border-radius: var(--radius-control, 0.45rem) !important;
+    border: 1px solid var(--zac-border-strong, var(--inputBorder)) !important;
+    border-radius: var(--zac-radius-control) !important;
     cursor: pointer;
     box-sizing: border-box;
 
@@ -638,7 +639,7 @@
       font-weight: 600;
       text-transform: none;
       color: color-mix(in srgb, var(--tableText) 78%, var(--navigation)) !important;
-      border-radius: calc(var(--radius-control, 0.45rem) - 0.1875rem);
+      border-radius: var(--zac-radius-nested);
     }
     &.on .yes, &:not(.on) .no { background: var(--primaryColor) !important; color: var(--offWhite_ALWAYS, #fff) !important; }
     &:focus-visible { outline: 0.125rem solid var(--primaryColor); outline-offset: 0.125rem; }
@@ -700,7 +701,7 @@
     position: static;
     vertical-align: middle;
     background: var(--navigation) !important;
-    border: 1.5px solid var(--nf-border-strong, var(--inputBorder)) !important;
+    border: 1.5px solid var(--zac-border-strong, var(--inputBorder)) !important;
     border-radius: 0.25rem;
     cursor: pointer;
 

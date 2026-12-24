@@ -122,7 +122,7 @@
                 <lib-form-row label="Callback URL" hint="This URL must be added to the list of allowed callback URLs in your OAuth provider configuration">
                   <div class="api-url-row">
                     <input class="form-field-input" readonly [value]="callbackURL" (click)="copyCallbackURL()" />
-                    <div class="url-copy icon-copy copy-text" (click)="copyCallbackURL()"></div>
+                    <button type="button" class="url-copy icon-copy copy-text" aria-label="Copy callback URL" (click)="copyCallbackURL()"></button>
                   </div>
                 </lib-form-row>
                 @if (!useStrictReadonlyForm) {
@@ -200,7 +200,7 @@
             <lib-form-section heading="API Calls">
               <div class="api-url-row">
                 <input class="form-field-input" [value]="apiCallURL" readonly/>
-                <div class="url-copy icon-copy copy-text" (click)="copyToClipboard(apiCallURL)"></div>
+                <button type="button" class="url-copy icon-copy copy-text" aria-label="Copy URL" (click)="copyToClipboard(apiCallURL)"></button>
               </div>
               @if (formData) {
                 <lib-json-view [showLineNumbers]="false" [(data)]="apiData" [readOnly]="true" [showCopy]="true"></lib-json-view>

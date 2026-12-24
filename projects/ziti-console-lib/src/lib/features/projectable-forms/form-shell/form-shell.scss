@@ -1,6 +1,7 @@
 // Page-level layout shared by redesigned projectable forms; the whole page scrolls as one.
 .form-shell-wrapper {
   overflow-y: auto;
+  background: var(--zac-surface-page);
 }
 
 .form-shell-container {
@@ -103,9 +104,12 @@
     color: var(--subText);
     background: var(--navigation);
     background-image: none;
-    border: 1px solid var(--nf-border-strong, var(--inputBorder));
-    border-radius: var(--radius-control, 0.45rem);
+    border: 1px solid var(--zac-border-strong, var(--inputBorder));
+    border-radius: var(--zac-radius-control);
     box-sizing: border-box;
+    padding: 0;
+
+    &:focus-visible { outline: 2px solid var(--primaryColor); outline-offset: 2px; }
 
     // outline copy glyph replaces the old icon-font / bitmap icon
     &::before {
@@ -138,8 +142,8 @@
   cursor: pointer;
   color: var(--tableText);
   background: var(--navigation);
-  border: 1px solid var(--nf-border-strong, var(--inputBorder));
-  border-radius: var(--inputBorderRadius);
+  border: 1px solid var(--zac-border-strong, var(--inputBorder));
+  border-radius: var(--zac-radius-control);
   transition: border-color 0.12s ease, color 0.12s ease, background 0.12s ease;
 
   &:hover { color: var(--primaryColor); border-color: var(--primaryColor); background: color-mix(in srgb, var(--primaryColor) 6%, var(--navigation)); }
@@ -193,7 +197,7 @@
   color: var(--offWhite_ALWAYS, #fff);
   background: var(--primaryColor);
   border: 0;
-  border-radius: var(--inputBorderRadius);
+  border-radius: var(--zac-radius-control);
   cursor: pointer;
   transition: filter 0.15s;
 

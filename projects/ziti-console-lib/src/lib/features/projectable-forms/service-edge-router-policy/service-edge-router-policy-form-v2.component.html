@@ -49,6 +49,7 @@
             </lib-form-row>
             <lib-form-row label="Select Edge Router Attributes" [badge]="'optional'" hint="Choose which edge router to associate to this policy by picking from the list of available attributes">
               <lib-token-combo
+                ariaLabel="Select Edge Router Attributes"
                 [maxVisibleChips]="3"
                 allowCustom
                 chipOptions
@@ -67,6 +68,7 @@
             </lib-form-row>
             <lib-form-row label="Select Service Attributes" [badge]="'optional'" hint="Choose which services to associate to this policy by picking from the list of available attributes">
               <lib-token-combo
+                ariaLabel="Select Service Attributes"
                 [maxVisibleChips]="3"
                 allowCustom
                 chipOptions
@@ -145,7 +147,7 @@
             <lib-form-section heading="API Calls">
               <div class="api-url-row">
                 <input class="form-field-input" [value]="apiCallURL" readonly/>
-                <div class="url-copy icon-copy copy-text" (click)="copyToClipboard(apiCallURL)"></div>
+                <button type="button" class="url-copy icon-copy copy-text" aria-label="Copy URL" (click)="copyToClipboard(apiCallURL)"></button>
               </div>
               @if (formData) {
                 <lib-json-view [(data)]="apiData" [readOnly]="true" [showCopy]="true"></lib-json-view>

@@ -19,11 +19,11 @@ describe('ObjectComponent', () => {
     expect(component).toBeTruthy();
   });
 
-  it('labels an item by its values and caches the result', () => {
+  it('labels an item by its values and follows in-place edits', () => {
     const item = {host: 'a.com', ports: [{low: 1, high: 2}]};
     expect(component.itemLabel(item, 0)).toBe('a.com · 1 · 2');
     item.host = 'changed';
-    expect(component.itemLabel(item, 0)).toBe('a.com · 1 · 2');
+    expect(component.itemLabel(item, 0)).toBe('changed · 1 · 2');
   });
 
   it('falls back to the generic name for an empty item', () => {
@@ -39,5 +39,21 @@ describe('ObjectComponent', () => {
     fixture = TestBed.createComponent(ObjectComponent);
     host.appendChild(fixture.nativeElement);
     expect(fixture.componentInstance.isV2).toBe(true);
+  });
+
+  it('reads "None added" in V2 and keeps the legacy label elsewhere', () => {
+    const label = () => fixture.nativeElement.querySelector('.none-added-label')?.textContent?.trim();
+    const host = document.createElement('div');
+    host.className = 'form-shell-wrapper';
+    fixture = TestBed.createComponent(ObjectComponent);
+    host.appendChild(fixture.nativeElement);
+    fixture.componentInstance.addedItems = [];
+    fixture.detectChanges();
+    expect(label()).toBe('None added');
+
+    fixture = TestBed.createComponent(ObjectComponent);
+    fixture.componentInstance.addedItems = [];
+    fixture.detectChanges();
+    expect(label()).toBe('NONE ADDED...');
   });
 });

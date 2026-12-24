@@ -52,6 +52,7 @@
             </lib-form-row>
             <lib-form-row label="Posture Check Attributes" [badge]="useStrictReadonlyForm ? '' : 'optional'" hint="Attributes are tags applied to an resource. Apply the same tag to other Posture Checks to form a group of Posture Checks.">
               <lib-token-combo
+                ariaLabel="Posture Check Attributes"
                 [maxVisibleChips]="3"
                 allowCustom
                 chipOptions
@@ -360,7 +361,7 @@
               </div>
               <div class="api-url-row">
                 <input class="form-field-input" [value]="apiCallURL" readonly/>
-                <div class="url-copy icon-copy copy-text" (click)="copyToClipboard(apiCallURL)"></div>
+                <button type="button" class="url-copy icon-copy copy-text" aria-label="Copy URL" (click)="copyToClipboard(apiCallURL)"></button>
               </div>
               @if (formData) {
                 <lib-json-view [(data)]="apiData" [readOnly]="true" [showCopy]="true"></lib-json-view>

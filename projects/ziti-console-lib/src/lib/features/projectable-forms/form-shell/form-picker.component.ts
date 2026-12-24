@@ -22,6 +22,7 @@ export class FormPickerComponent {
   @Output() filterChange = new EventEmitter<string>();
 
   @ViewChild('search') search?: ElementRef<HTMLInputElement>;
+  @ViewChild('trigger') trigger?: ElementRef<HTMLButtonElement>;
 
   open = false;
   filterText = '';
@@ -65,6 +66,7 @@ export class FormPickerComponent {
       return;
     }
     this.open = false;
+    this.trigger?.nativeElement.focus();
     if (this.filterText) {
       this.filterText = '';
       this.filterChange.emit('');
@@ -84,6 +86,7 @@ export class FormPickerComponent {
 
   clear(event: Event) {
     event.stopPropagation();
+    event.preventDefault();
     this.valueChange.emit('');
     this.filterChange.emit('');
   }

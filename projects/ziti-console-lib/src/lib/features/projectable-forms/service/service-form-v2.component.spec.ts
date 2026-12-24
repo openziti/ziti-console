@@ -1,3 +1,4 @@
+import {ServiceFormComponent} from './service-form.component';
 import {ServiceFormV2Component} from './service-form-v2.component';
 
 describe('ServiceFormV2Component summary rows', () => {
@@ -34,5 +35,17 @@ describe('ServiceFormV2Component summary rows', () => {
     it('reuses the same rows array until something changes', () => {
         const form = build({...saved}, saved);
         expect(form.summaryRows).toBe(form.summaryRows);
+    });
+});
+
+describe('ServiceFormV2Component config type change', () => {
+    it('keeps the typed config name when the type changes', () => {
+        spyOn(ServiceFormComponent.prototype, 'configTypeChanged').and.callFake(function (this: any) {
+            this.svc.newConfigName = '';
+        });
+        const form: any = Object.create(ServiceFormV2Component.prototype);
+        form.svc = {newConfigName: 'my-config'};
+        form.configTypeChanged({});
+        expect(form.svc.newConfigName).toBe('my-config');
     });
 });

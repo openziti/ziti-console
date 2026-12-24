@@ -15,7 +15,7 @@ import {Component, ElementRef, EventEmitter, Input, Output, ViewChild, ViewConta
       <div class="added-items-list" [hidden]="!open || !showAdd">
         <div class="object-list-items-container">
           @if (!addedItems || addedItems.length <= 0) {
-            <span class="none-added-label">NONE ADDED...</span>
+            <span class="none-added-label">{{ isV2 ? 'None added' : 'NONE ADDED...' }}</span>
           }
           @for (item of addedItems; track item; let i = $index) {
             <div (click)="itemClicked(item, i)" class="object-list-item clickable">
@@ -57,7 +57,6 @@ export class ObjectComponent {
   @Output() itemRemoved: EventEmitter<any> = new EventEmitter<any>();
 
   private _isV2?: boolean;
-  private labelCache = new WeakMap<object, string>();
 
   constructor(private el: ElementRef<HTMLElement>) {
   }
@@ -67,10 +66,8 @@ export class ObjectComponent {
     return this._isV2 ||= !!this.el.nativeElement.closest('.form-shell-wrapper');
   }
 
-  // shows the values entered for an added item instead of a generic name (cached per item)
+  // shows the values entered for an added item instead of a generic name
   itemLabel(item: any, index: number): string {
-    const cached = item && typeof item === 'object' ? this.labelCache.get(item) : undefined;
-    if (cached !== undefined) return cached;
     const values: string[] = [];
     const collect = (data: any) => {
       if (data === null || data === undefined || data === '') return;
@@ -79,9 +76,7 @@ export class ObjectComponent {
       else values.push(String(data));
     };
     collect(item);
-    const label = values.length ? values.join(' · ') : this._fieldName + '_item_' + index;
-    if (item && typeof item === 'object') this.labelCache.set(item, label);
-    return label;
+    return values.length ? values.join(' · ') : this._fieldName + '_item_' + index;
   }
 
   addClicked() {

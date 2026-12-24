@@ -73,6 +73,7 @@
             <lib-form-section heading="Ext JWT Options">
               <lib-form-row label="Allowed JWT Signers" hint="Choose which External JWT Signers may be used for authentication">
                 <lib-token-combo
+                  ariaLabel="Allowed JWT Signers"
                   [maxVisibleChips]="3"
                   chipOptions
                   keepChosenVisible
@@ -161,7 +162,7 @@
               </div>
               <div class="api-url-row">
                 <input class="form-field-input" [value]="apiCallURL" readonly/>
-                <div class="url-copy icon-copy copy-text" (click)="copyToClipboard(apiCallURL)"></div>
+                <button type="button" class="url-copy icon-copy copy-text" aria-label="Copy URL" (click)="copyToClipboard(apiCallURL)"></button>
               </div>
               @if (formData) {
                 <lib-json-view [(data)]="apiData" [readOnly]="true" [showCopy]="true"></lib-json-view>

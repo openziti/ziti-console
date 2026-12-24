@@ -45,6 +45,24 @@ export class ServiceFormV2Component extends ServiceFormComponent {
     return {items, total: result?.meta?.pagination?.totalCount ?? items.length};
   }
 
+  override ngOnInit(): void {
+    this.svc.cleanupCreatedConfigs = true;
+    super.ngOnInit();
+  }
+
+  override ngOnDestroy(): void {
+    this.svc.discardCreatedConfigs();
+    this.svc.cleanupCreatedConfigs = false;
+    super.ngOnDestroy();
+  }
+
+  // The config name does not depend on the type, so it survives a type change.
+  override configTypeChanged($event) {
+    const name = this.svc.newConfigName;
+    super.configTypeChanged($event);
+    this.svc.newConfigName = name;
+  }
+
   override entityUpdated() {
     super.entityUpdated();
     this.policiesPager.reset();

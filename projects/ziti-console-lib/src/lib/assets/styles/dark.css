@@ -2,6 +2,9 @@
 body {
     --highlighted: #f5a93d;
     --navigation: #1d2024;
+    --zac-border-strong: #707a8f;
+    --zac-surface-page: #14161a;
+    --zac-surface-nested: #262a31;
     --red: #ff104b;
     --white: #18191D;
     --green: #00db48;

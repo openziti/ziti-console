@@ -50,6 +50,7 @@
             </lib-form-row>
             <lib-form-row label="Service Attributes" [badge]="useStrictReadonlyForm ? '' : 'optional'">
               <lib-token-combo
+                ariaLabel="Service Attributes"
                 [maxVisibleChips]="3"
                 allowCustom
                 chipOptions
@@ -71,6 +72,7 @@
             @if (canReadRelated('identities')) {
               <lib-form-row label="What identities can access this service?" [error]="errors.dialIdentities ? 'Select at least one identity attribute' : ''">
                 <lib-token-combo
+                ariaLabel="What identities can access this service?"
                 [maxVisibleChips]="3"
                 allowCustom
                 chipOptions
@@ -106,6 +108,7 @@
             @if (canReadRelated('identities')) {
               <lib-form-row label="What identities can host this service?" [error]="errors.bindIdentities ? 'Select at least one identity attribute' : ''">
                 <lib-token-combo
+                ariaLabel="What identities can host this service?"
                 [maxVisibleChips]="3"
                 allowCustom
                 chipOptions

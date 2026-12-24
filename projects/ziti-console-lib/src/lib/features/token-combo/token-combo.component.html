@@ -25,6 +25,7 @@
       type="text"
       role="combobox"
       aria-autocomplete="list"
+      [attr.aria-label]="ariaLabel || null"
       [attr.aria-expanded]="open"
       [disabled]="disabled"
       [placeholder]="value.length || disabled ? '' : placeholder"

@@ -106,7 +106,7 @@
           <lib-form-section heading="API Calls">
             <div class="api-url-row">
               <input class="form-field-input" [value]="apiCallURL" readonly/>
-              <div class="url-copy icon-copy copy-text" (click)="copyToClipboard(apiCallURL)"></div>
+              <button type="button" class="url-copy icon-copy copy-text" aria-label="Copy URL" (click)="copyToClipboard(apiCallURL)"></button>
             </div>
             @if (formData) {
               <lib-json-view [(data)]="_apiData" [readOnly]="true" [showCopy]="true"></lib-json-view>

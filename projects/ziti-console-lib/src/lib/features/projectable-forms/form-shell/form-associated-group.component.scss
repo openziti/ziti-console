@@ -48,7 +48,7 @@
   color: var(--tableText);
   background: var(--navigation) !important;
   border: 0 !important;
-  border-radius: var(--radius-control, 0.45rem) !important;
+  border-radius: var(--zac-radius-control) !important;
   box-shadow: inset 0 0 0 1px var(--inputBorder) !important;
   outline: none !important;
   transition: box-shadow 0.12s ease;
@@ -100,7 +100,7 @@
   color: var(--subText) !important;
   background: transparent !important;
   border: 0 !important;
-  border-radius: var(--radius-control, 0.45rem) !important;
+  border-radius: var(--zac-radius-control) !important;
   cursor: pointer;
 
   &:hover, &:focus-visible {

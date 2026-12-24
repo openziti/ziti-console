@@ -52,6 +52,7 @@
             </lib-form-row>
             <lib-form-row label="Select or create Identity attributes" [badge]="useStrictReadonlyForm ? '' : 'optional'" hint="Attributes are tags applied to an resource. Apply the same tag to other Identities to form a group of Identities.">
               <lib-token-combo
+                ariaLabel="Select or create Identity attributes"
                 [maxVisibleChips]="3"
                 allowCustom
                 chipOptions
@@ -296,7 +297,7 @@
             <lib-form-section heading="API Calls">
               <div class="api-url-row">
                 <input class="form-field-input" [value]="apiCallURL" readonly/>
-                <div class="url-copy icon-copy copy-text" (click)="copyToClipboard(apiCallURL)"></div>
+                <button type="button" class="url-copy icon-copy copy-text" aria-label="Copy URL" (click)="copyToClipboard(apiCallURL)"></button>
               </div>
               @if (formData) {
                 <lib-json-view [(data)]="apiData" [readOnly]="true" [showCopy]="true"></lib-json-view>

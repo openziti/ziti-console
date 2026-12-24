@@ -9,12 +9,42 @@
 
 .os-grid {
   display: grid;
-  grid-template-columns: minmax(9rem, 1.2fr) minmax(0, 1fr) minmax(0, 1fr);
+  grid-template-columns: minmax(21rem, 1.6fr) minmax(0, 1fr) minmax(0, 1fr);
   align-items: center;
-  gap: 0.75rem;
+  gap: 0.75rem 1rem;
 }
 
-.os-grid-head { margin-bottom: -0.5rem; }
+.os-grid-head {
+  margin-bottom: -0.5rem;
+
+  .form-field-title { font-size: 0.8125rem; font-weight: 600; }
+}
+
+// icon, name and Yes/No switch sit on one line; the row is as tall as the inputs, never taller
+.os-toggle-container {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  height: auto;
+  min-height: 2.375rem;
+  min-width: 0;
+
+  .pc-os-button { flex: none; margin: 0; }
+  .toggle-line { flex: 1; min-width: 0; justify-content: flex-start; gap: 0.75rem; }
+  // one fixed label width keeps every Yes/No switch in the same column, even for "Windows Server"
+  .toggle-line-label { flex: 0 0 8.5rem; white-space: nowrap; }
+  lib-form-segmented { flex: none; }
+}
+
+// unused versions stay readable but clearly inactive (the old style made them blank grey blocks)
+.os-version-row input:disabled {
+  color: var(--subText) !important;
+  background: color-mix(in srgb, var(--tableText) 4%, var(--navigation));
+  border: 1px dashed color-mix(in srgb, var(--zac-border-strong) 55%, var(--navigation));
+  cursor: not-allowed;
+
+  &::placeholder { color: var(--subText) !important; opacity: 0.8; }
+}
 
 .pc-actions {
   display: flex;
@@ -26,13 +56,19 @@
 // Each extra process sits in a quiet bordered panel with its remove icon on the corner.
 .process-multi-item {
   border: 1px solid var(--inputBorder);
-  border-radius: var(--radius-control, 0.45rem);
+  border-radius: var(--zac-radius-control);
 
   .icon-clear { background: var(--navigation); }
 }
 
 @media (max-width: 600px) {
-  .pc-grid, .os-grid { grid-template-columns: 1fr; }
+  .pc-grid { grid-template-columns: 1fr; }
+}
+
+// too narrow for name + switch + two version fields on one line: stack them, headings drop out
+@media (max-width: 900px) {
+  .os-grid { grid-template-columns: 1fr; }
+  .os-grid-head { display: none; }
 }
 
 // The picker is the shared filter-select; give it the same box as the other controls.
@@ -43,7 +79,7 @@
     padding: 0 0.5rem !important;
     background: var(--navigation) !important;
     border: 1px solid var(--inputBorder);
-    border-radius: var(--radius-control, 0.45rem) !important;
+    border-radius: var(--zac-radius-control) !important;
     box-sizing: border-box;
   }
 

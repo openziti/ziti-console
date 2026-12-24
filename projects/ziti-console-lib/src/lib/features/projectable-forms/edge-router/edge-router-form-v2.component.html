@@ -51,6 +51,7 @@
             </lib-form-row>
             <lib-form-row label="Edge Router Attributes" [badge]="'optional'" hint="Attributes are tags applied to an resource. Apply the same tag to other Edge Routers to form a group of Edge Routers.">
               <lib-token-combo
+                ariaLabel="Edge Router Attributes"
                 [maxVisibleChips]="3"
                 allowCustom
                 chipOptions
@@ -77,7 +78,7 @@
               <div class="form-shell-pair">
                 <lib-form-row label="Tunneler">
                   <div class="config-item" [class.disabled]="!tunnelerEnabledReadOnly">
-                    <lib-form-segmented ariaLabel="Tunneler Enabled" [options]="yesNo" [value]="!!(formData.isTunnelerEnabled)" [disabled]="!tunnelerEnabledReadOnly || useStrictReadonlyForm" (valueChange)="toggleTunnelerEnabled()" [matTooltip]="useStrictReadonlyForm ? '' : (!tunnelerEnabledReadOnly ? 'Disabled because already hosted by netfoundry ' : '')" matTooltipPosition="above"></lib-form-segmented>
+                    <lib-form-segmented ariaLabel="Tunneler Enabled" [options]="yesNo" [value]="!!(formData.isTunnelerEnabled)" [disabled]="!tunnelerEnabledReadOnly || useStrictReadonlyForm" (valueChange)="toggleTunnelerEnabled()" [matTooltip]="useStrictReadonlyForm ? '' : (!tunnelerEnabledReadOnly ? 'Disabled because this router is hosted by a managed service' : '')" matTooltipPosition="above"></lib-form-segmented>
                   </div>
                 </lib-form-row>
                 <lib-form-row label="Traversal">
@@ -172,7 +173,7 @@
             <lib-form-section heading="API Calls">
               <div class="api-url-row">
                 <input class="form-field-input" [value]="apiCallURL" readonly/>
-                <div class="url-copy icon-copy copy-text" (click)="copyToClipboard(apiCallURL)"></div>
+                <button type="button" class="url-copy icon-copy copy-text" aria-label="Copy URL" (click)="copyToClipboard(apiCallURL)"></button>
               </div>
               @if (formData) {
                 <lib-json-view [(data)]="apiData" [readOnly]="true" [showCopy]="true"></lib-json-view>

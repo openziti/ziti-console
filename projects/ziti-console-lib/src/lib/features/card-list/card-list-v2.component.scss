@@ -50,7 +50,11 @@
   &:focus-visible {
     color: var(--primaryColor);
     border-color: var(--primaryColor);
-    outline: none;
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--primaryColor);
+    outline-offset: 2px;
   }
 }
 
@@ -85,7 +89,7 @@
   color: var(--tableText);
   background: var(--navigation);
   border: 1px solid var(--inputBorder);
-  border-radius: 0.875rem;
+  border-radius: var(--zac-radius-card);
   cursor: pointer;
   transition: border-color 0.12s ease, box-shadow 0.12s ease, transform 0.12s ease;
 
@@ -94,7 +98,11 @@
     border-color: var(--primaryColor);
     box-shadow: 0 0.5rem 1.5rem color-mix(in srgb, var(--primaryColor) 16%, transparent);
     transform: translateY(-0.125rem);
-    outline: none;
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--primaryColor);
+    outline-offset: 3px;
   }
 
   &:hover .stype-cta,
@@ -113,7 +121,7 @@
   margin-bottom: 0.25rem;
   background: color-mix(in srgb, var(--primaryColor) 10%, var(--navigation));
   border: 1px solid color-mix(in srgb, var(--primaryColor) 28%, var(--inputBorder));
-  border-radius: 0.75rem;
+  border-radius: var(--zac-radius-card);
 }
 
 .stype-art {

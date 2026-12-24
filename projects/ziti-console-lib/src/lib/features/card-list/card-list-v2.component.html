@@ -1,4 +1,4 @@
-<div class="projectable-form-wrapper form-shell-wrapper" tabindex="0">
+<div class="projectable-form-wrapper form-shell-wrapper">
     <div class="stype-content">
     <header class="stype-header">
         <div class="stype-bar">
@@ -9,9 +9,9 @@
         </div>
         <h1 class="stype-heading">Create a <span>service</span></h1>
     </header>
-    <div class="stype-grid" role="list">
+    <div class="stype-grid">
             @for (option of options; track option.id) {
-                <button type="button" class="stype-tile" role="listitem" [id]="option.id + 'ServiceCard'" (click)="cardSelected(option.id)">
+                <button type="button" class="stype-tile" [id]="option.id + 'ServiceCard'" (click)="cardSelected(option.id)">
                     @if (option.id === 'simple') {
                         <span class="stype-icon"><svg class="stype-art" viewBox="0 0 512 512" aria-hidden="true" focusable="false"><path d="M224.3-2.5c19.8-11.4 44.2-11.4 64 0L464.2 99c19.8 11.4 32 32.6 32 55.4l0 203c0 22.9-12.2 44-32 55.4L288.3 514.5c-19.8 11.4-44.2 11.4-64 0L48.5 413c-19.8-11.4-32-32.6-32-55.4l0-203c0-22.9 12.2-44 32-55.4L224.3-2.5zm207.8 360l0-166.1-143.8 83 0 166.1 143.8-83z"/></svg></span>
                     } @else {
