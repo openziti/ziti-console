@@ -470,7 +470,7 @@ export class SimpleServiceComponent extends ProjectableForm {
     this.sdkOnlyBind = !this.sdkOnlyBind;
   }
 
-  serviceNameChanged(event) {
+  serviceNameChanged(event?) {
     this.interceptConfigApiData.name = `${this.serviceApiData.name}-intercept-config`
     this.hostConfigApiData.name = `${this.serviceApiData.name}-host-config`
     this.dialPolicyApiData.name = `${this.serviceApiData.name}-dial-policy`
@@ -504,6 +504,7 @@ export class SimpleServiceComponent extends ProjectableForm {
       return;
     }
     this.serviceApiData.name = this.serviceApiData.name.trim();
+    this.serviceNameChanged();
     if (!this.validate()) {
       return;
     }
@@ -896,7 +897,8 @@ export class SimpleServiceComponent extends ProjectableForm {
   }
 
   async savePolicy(summaryData, type = 'Dial') {
-    const isNewPolicy = isEmpty(this.serviceApiData?.id);
+    const existingPolicy = type === 'Dial' ? this.dialPolicyApiData : this.bindPolicyApiData;
+    const isNewPolicy = isEmpty(existingPolicy?.id);
 
     let policyApiData, policyResult, roleAttributes, namedAttributes;
     let cliRoles = '';
