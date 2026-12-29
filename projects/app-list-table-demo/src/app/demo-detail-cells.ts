@@ -79,6 +79,41 @@ export class DemoDetailPanelComponent {
     @Input() items: string[] = [];
 }
 
+/** Stand-in for the library's NameCell (status dot + link-styled name): a real per-row component,
+ *  so it exercises the ngComponentOutlet cell path that production cells use under virtual scroll. */
+@Component({
+    selector: 'demo-name-cell',
+    standalone: true,
+    imports: [CommonModule],
+    template: `
+        <span class="demo-name">
+            <i class="demo-name-dot" [class.up]="status === 'Online'" [class.warn]="status === 'Degraded'"></i>
+            <a class="demo-name-link" href="#" (click)="open($event)">{{ cellValue || row?.name }}</a>
+        </span>
+    `,
+    styles: [`
+        .demo-name { display: inline-flex; align-items: center; gap: 0.45rem; min-width: 0; }
+        .demo-name-dot { width: 0.5rem; height: 0.5rem; border-radius: 50%; background: #d0d5dd; flex: 0 0 auto; }
+        .demo-name-dot.up { background: #12b76a; }
+        .demo-name-dot.warn { background: #f79009; }
+        .demo-name-link {
+            color: var(--lt-link, #0027ab); text-decoration: none; overflow: hidden; text-overflow: ellipsis;
+        }
+        .demo-name-link:hover { text-decoration: underline; }
+    `],
+})
+export class DemoNameCellComponent {
+    @Input() row: any;
+    @Input() cellValue: any;
+    @Input() status = '';
+
+    open(event: Event): void {
+        event.preventDefault();
+        event.stopPropagation();
+        console.log('[demo] name link clicked', this.cellValue || this.row?.name);
+    }
+}
+
 /** Custom header content: a label with an inline status legend. */
 @Component({
     selector: 'demo-legend-header',

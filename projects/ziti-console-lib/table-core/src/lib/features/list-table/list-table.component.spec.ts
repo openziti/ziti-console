@@ -425,6 +425,20 @@ describe('ListTableComponent', () => {
             expect(component.isDetailOpen(row, 'connections')).toBeTrue(); // the other stays open
         });
 
+        it('openDetailPanels returns the open, available panels in declared order (the render list)', () => {
+            init({columns: cols(), options: twoPanels(), rowData: [{id: 1}]});
+            const row = component.rowData[0];
+            expect(component.openDetailPanels(row)).toEqual([]);
+
+            component.toggleDetail(row, 'connections');
+            component.toggleDetail(row, 'apps');
+            // declared order (apps, connections), not the order they were opened in
+            expect(component.openDetailPanels(row).map((p) => p.key)).toEqual(['apps', 'connections']);
+
+            component.toggleDetail(row, 'apps');
+            expect(component.openDetailPanels(row).map((p) => p.key)).toEqual(['connections']);
+        });
+
         it('scopes open panels to their own row', () => {
             init({columns: cols(), options: twoPanels(), rowData: [{id: 1}, {id: 2}]});
             component.toggleDetail(component.rowData[0], 'apps');
@@ -471,6 +485,7 @@ describe('ListTableComponent', () => {
             component.toggleDetail(component.rowData[0], 'apps'); // id 1 -> unavailable
             expect(component.hasOpenDetails(component.rowData[0])).toBeFalse();
             expect(component.isDetailOpen(component.rowData[0], 'apps')).toBeFalse(); // cell state matches render
+            expect(component.openDetailPanels(component.rowData[0])).toEqual([]); // and nothing renders
             component.toggleDetail(component.rowData[1], 'apps'); // id 2 -> available
             expect(component.hasOpenDetails(component.rowData[1])).toBeTrue();
             expect(component.isDetailOpen(component.rowData[1], 'apps')).toBeTrue();

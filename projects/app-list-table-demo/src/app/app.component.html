@@ -11,6 +11,7 @@
     <button type="button" [class.active]="activeTab === 'loading'" (click)="activeTab = 'loading'">Loading states</button>
     <button type="button" [class.active]="activeTab === 'empty'" (click)="activeTab = 'empty'">Empty states</button>
     <button type="button" [class.active]="activeTab === 'detail'" (click)="activeTab = 'detail'">Detail panels</button>
+    <button type="button" [class.active]="activeTab === 'large'" (click)="activeTab = 'large'">Large (virtual)</button>
   </div>
 
   @if (activeTab === 'flat') {
@@ -88,6 +89,33 @@
       (detailToggled)="onDetailToggled($event)"
       treeVariant="flat">
     </lib-list-table>
+  } @else if (activeTab === 'large') {
+    <p style="margin: 0 0 1rem; color: var(--groupText, #6b7280);">
+      Virtual scrolling: the host hands the table the whole array, but only the rows in view are in
+      the DOM. Load 10k or 50k flat rows and scroll &mdash; render stays instant. Sort/search/filter
+      stay the host's job (not wired here). Selected: {{ largeSelected }}.
+    </p>
+    <div class="demo-tabs" style="margin-bottom: 1rem;">
+      @for (n of largeSizes; track n) {
+        <button type="button" [class.active]="largeCount === n" (click)="loadLarge(n)">{{ n.toLocaleString() }} rows</button>
+      }
+      <span style="margin-left: 0.75rem; color: var(--groupText, #6b7280); align-self: center;">
+        @if (largeCount) { Showing {{ largeCount.toLocaleString() }} rows } @else { Pick a size to load }
+      </span>
+    </div>
+    @if (largeCount) {
+      <!-- virtual mode scrolls inside the table, so it needs a bounded-height ancestor -->
+      <div style="height: 70vh; min-height: 420px;">
+        <lib-list-table
+          class="lt-skin"
+          tableId="list-table-demo-large"
+          [columns]="largeColumns"
+          [rowData]="largeRows"
+          [options]="{ virtual: true, toolbar: { pagination: { show: false }, pageSize: { show: false } } }"
+          (selectionChanged)="onLargeSelection($event)">
+        </lib-list-table>
+      </div>
+    }
   } @else {
     <p style="margin: 0 0 1rem; color: var(--groupText, #6b7280);">
       The table's empty placeholder: per-entity copy and glyph, four variants, and a projected

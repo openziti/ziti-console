@@ -1468,3 +1468,128 @@
   to { opacity: 1; transform: translateY(0); }
 }
 
+
+// ---------------------------------------------------------------- virtual scroll
+// Header and rows are separate scroll containers, so they share one inline
+// grid-template-columns to stay column-aligned. Flat rows only.
+.lt-scroll.lt-has-virtual {
+  // give the body a definite height so the viewport scrolls internally, instead of the page
+  // growing to fit every row
+  flex: 1 1 auto;
+  overflow: hidden;
+  display: block;
+}
+
+.lt-virtual {
+  height: 100%;
+  // the viewport owns the scrolling, not this wrapper
+  overflow: hidden;
+  background-color: var(--lt-bg);
+}
+
+.lt-vinner {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  width: 100%;
+  min-width: 0;
+}
+
+// clips the header to the visible width; the header itself is min-width wide (set inline) and is
+// shifted horizontally in step with the body viewport (syncHeaderScroll), so columns stay aligned
+.lt-vheadclip {
+  flex: 0 0 auto;
+  overflow: hidden;
+}
+
+.lt-vhead {
+  display: grid;
+  background-color: var(--lt-header-bg);
+  border-bottom: 1px solid var(--lt-header-underline);
+  will-change: transform;
+}
+
+.lt-vhead-cell {
+  position: relative;
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  height: 2.6rem;
+  // left pad matches .lt-vcell so a column's label and its cell text share an edge
+  padding: 0 0.3125rem 0 1.25rem;
+  color: var(--lt-header-text);
+  white-space: nowrap;
+  user-select: none;
+
+  &.lt-select-cell,
+  &.lt-menu-cell {
+    padding: 0;
+    justify-content: center;
+  }
+}
+
+.lt-vviewport {
+  flex: 1 1 auto;
+  min-height: 0;
+  // the viewport is only the visible width, so its vertical scrollbar stays on screen; wide
+  // content scrolls horizontally inside it, and the header mirrors that scroll
+  overflow-x: auto;
+  background-color: var(--lt-bg);
+}
+
+.lt-vrow {
+  display: grid;
+  align-items: center;
+  // border-box so the hairline divider is counted inside the row height, keeping it equal to
+  // the viewport's itemSize (or the scroll position drifts)
+  box-sizing: border-box;
+  background-color: var(--lt-row-bg);
+  color: var(--lt-cell-text);
+  border-bottom: 1px solid var(--lt-border);
+
+  &.lt-row-odd {
+    background-color: var(--lt-row-alt-bg);
+  }
+
+  &:hover {
+    background-color: var(--lt-row-hover);
+  }
+
+  &.lt-row-selected {
+    background-color: var(--lt-row-selected);
+
+    &:hover {
+      background-color: var(--lt-row-hover);
+    }
+  }
+
+  &.row-invalid {
+    background-color: var(--invalid) !important;
+  }
+
+  &.row-copied {
+    background-color: var(--copiedRow) !important;
+  }
+
+  .lt-select-cell,
+  .lt-menu-cell {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    height: 100%;
+    padding: 0;
+  }
+}
+
+.lt-vcell {
+  display: flex;
+  align-items: center;
+  // allow the ellipsis to kick in inside a grid track
+  min-width: 0;
+  height: 100%;
+  padding: 0 0.625rem 0 1.25rem;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  user-select: text;
+}

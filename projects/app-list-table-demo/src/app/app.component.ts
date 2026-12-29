@@ -16,7 +16,7 @@
 
 import {Component} from '@angular/core';
 import {ListColumn, ListDetailPanel, ListTableComponent} from 'ziti-console-lib/table-core';
-import {DemoDetailPanelComponent, DemoLegendHeaderComponent, DemoToggleCellComponent} from './demo-detail-cells';
+import {DemoDetailPanelComponent, DemoLegendHeaderComponent, DemoNameCellComponent, DemoToggleCellComponent} from './demo-detail-cells';
 
 type EmptyMode = 'empty' | 'no-results' | 'access-denied' | 'custom';
 
@@ -33,7 +33,53 @@ type EmptyMode = 'empty' | 'no-results' | 'access-denied' | 'custom';
     imports: [ListTableComponent],
 })
 export class AppComponent {
-    activeTab: 'flat' | 'card' | 'loading' | 'empty' | 'detail' = 'flat';
+    activeTab: 'flat' | 'card' | 'loading' | 'empty' | 'detail' | 'large' = 'flat';
+
+    // ---- large-dataset / virtual-scroll demo ----
+    largeColumns: ListColumn[] = [
+        {
+            key: 'name',
+            label: 'Name',
+            sortable: true,
+            // component cell: the heavy per-row render path, to confirm it recycles under virtual scroll
+            cell: DemoNameCellComponent,
+            cellInputs: (ctx) => ({row: ctx.row, cellValue: ctx.value, status: ctx.row?.status}),
+        },
+        {key: 'type', label: 'Type', width: 140, cellClass: 'lt-badge-cell'},
+        {key: 'region', label: 'Region', width: 160},
+        {key: 'status', label: 'Status', width: 120},
+        {key: 'updated', label: 'Last updated', width: 200},
+    ];
+    largeRows: any[] = [];
+    largeCount = 0;
+    largeSizes = [10000, 50000];
+    largeSelected = 0;
+
+    /** Build N synthetic flat rows to exercise the virtual-scroll body. */
+    loadLarge(n: number): void {
+        const types = ['Dial', 'Bind', 'Transit', 'Edge'];
+        const regions = ['us-east-1', 'us-west-2', 'eu-west-1', 'ap-south-1', 'sa-east-1'];
+        const statuses = ['Online', 'Offline', 'Degraded'];
+        const rows = new Array(n);
+        for (let i = 0; i < n; i++) {
+            rows[i] = {
+                id: 'row-' + i,
+                name: 'service-' + (i + 1).toString().padStart(6, '0'),
+                type: types[i % types.length],
+                region: regions[i % regions.length],
+                status: statuses[i % statuses.length],
+                updated: new Date(Date.now() - i * 60000).toISOString().replace('T', ' ').slice(0, 19),
+                actionList: ['edit', 'delete'],
+            };
+        }
+        this.largeRows = rows;
+        this.largeCount = n;
+    }
+
+    onLargeSelection(rows: any[]): void {
+        this.largeSelected = rows.length;
+    }
+
 
     // ---- empty-states demo ----
     emptyRows: any[] = [];
