@@ -326,15 +326,16 @@
         }
       </ng-template>
 
-      @if (useVirtual) {
+      <!-- yield to the standard table while the first-load skeleton shows, since the skeleton lives there -->
+      @if (useVirtual && !showSkeleton) {
         <!-- virtual-scroll body: flat rows only, only the rows in view are in the DOM. Header and
              rows are CSS-grid tracks sharing virtualGridTemplate() so columns line up; the viewport
              scrolls vertically, the min-width wrapper scrolls horizontally for wide tables. -->
         @if (flatRows.length) {
           <div class="lt-virtual" role="table" [attr.aria-rowcount]="flatRows.length + 1">
-            <div class="lt-vinner">
-              <div class="lt-vheadclip" #vheadclip>
-              <div class="lt-vhead" #vhead role="row" aria-rowindex="1" [style.grid-template-columns]="virtualGridTemplate()" [style.min-width.px]="tableMinWidth()">
+            <div class="lt-vinner" role="presentation">
+              <div class="lt-vheadclip" #vheadclip role="presentation">
+              <div class="lt-vhead" #vhead role="row" aria-rowindex="1" cdkDropList cdkDropListOrientation="horizontal" (cdkDropListDropped)="onReorder($event)" [style.grid-template-columns]="virtualGridTemplate()" [style.min-width.px]="tableMinWidth()">
                 @if (!options.noSelect) {
                   <div class="lt-vhead-cell lt-select-cell" role="columnheader">
                     <div
@@ -348,6 +349,8 @@
                 }
                 @for (col of visibleColumns; track trackCol($index, col)) {
                   <div
+                    cdkDrag
+                    [cdkDragDisabled]="col.reorderable === false"
                     class="lt-vhead-cell lt-th"
                     role="columnheader"
                     [ngClass]="col.cellClass"

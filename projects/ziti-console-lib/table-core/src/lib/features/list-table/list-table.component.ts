@@ -878,6 +878,11 @@ export class ListTableComponent implements OnInit, AfterViewInit, AfterViewCheck
         this._viewportRO = undefined;
         this._virtualViewport = vp;
         if (vp) {
+            // CDK injects a role-less wrapper between the rowgroup viewport and our rows; mark it
+            // presentational so a screen reader still associates the rows with the table.
+            vp.elementRef.nativeElement
+                .querySelector('.cdk-virtual-scroll-content-wrapper')
+                ?.setAttribute('role', 'presentation');
             // elementScrolled() emits outside the Angular zone, so this only writes a style, no CD
             this._viewportScrollSub = vp.elementScrolled().subscribe(() => this.syncHeaderScroll());
             // Re-sync the header gutter/alignment when a scrollbar appears or the view resizes
@@ -1022,22 +1027,10 @@ export class ListTableComponent implements OnInit, AfterViewInit, AfterViewCheck
         return this._openDetails.get(this.detailRowKey(row))?.has(key) ?? false;
     }
 
-    /** True when the row has at least one open panel that is still available. */
-    hasOpenDetails(row: any): boolean {
-        if (!this._openDetails.size) {
-            return false; // common case: no panels have ever been opened
-        }
-        const open = this._openDetails.get(this.detailRowKey(row));
-        if (!open?.size) {
-            return false;
-        }
-        return this.detailPanels.some((panel) => open.has(panel.key) && (panel.available?.(row) ?? true));
-    }
-
     private readonly NO_PANELS: ListDetailPanel[] = [];
 
     /** Panels open and still available for this row, in declared order. The template renders from
-     *  this one flat list, not nested per-panel @if gates an optimized build has dropped (MOP-28347). */
+     *  this one flat list, not nested per-panel @if blocks that an optimized build can drop. */
     openDetailPanels(row: any): ListDetailPanel[] {
         if (!this._openDetails.size) {
             return this.NO_PANELS;
