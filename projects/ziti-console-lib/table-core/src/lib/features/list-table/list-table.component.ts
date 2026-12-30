@@ -15,6 +15,7 @@
 */
 
 import {
+    afterNextRender,
     AfterViewChecked,
     AfterViewInit,
     Component,
@@ -34,6 +35,7 @@ import {Subscription} from 'rxjs';
 import {CommonModule} from '@angular/common';
 import {FormsModule} from '@angular/forms';
 import {CdkDragDrop, DragDropModule, moveItemInArray} from '@angular/cdk/drag-drop';
+import {CdkVirtualScrollViewport, ScrollingModule} from '@angular/cdk/scrolling';
 import {DomSanitizer, SafeHtml} from '@angular/platform-browser';
 
 import {DataTableFilterService, FilterObj} from '../data-table/data-table-filter.service';
@@ -60,6 +62,7 @@ import {ListEmptyComponent} from './list-empty/list-empty.component';
         CommonModule,
         FormsModule,
         DragDropModule,
+        ScrollingModule,
         ClickOutsideDirective,
         ListFilterCellComponent,
         ListHeaderCellComponent,
@@ -522,7 +525,11 @@ export class ListTableComponent implements OnInit, AfterViewInit, AfterViewCheck
         private el: ElementRef,
         private ngZone: NgZone,
         private sanitizer: DomSanitizer
-    ) {}
+    ) {
+        // Seed the row height after first paint, not in ngAfterViewInit: writing the itemSize-bound
+        // value mid-check trips ExpressionChangedAfterItHasBeenChecked when it differs from the default.
+        afterNextRender(() => this.reprobeRowHeight());
+    }
 
     ngOnInit(): void {
         this._initialized = true;
@@ -573,6 +580,8 @@ export class ListTableComponent implements OnInit, AfterViewInit, AfterViewCheck
     ngOnDestroy(): void {
         this._destroyed = true;
         this.subscription.unsubscribe();
+        this._viewportScrollSub?.unsubscribe();
+        this._viewportRO?.disconnect();
         this.detachResizeListeners();
         this.filterRO?.disconnect();
         if (this.overflowRaf) {
@@ -789,6 +798,122 @@ export class ListTableComponent implements OnInit, AfterViewInit, AfterViewCheck
         return px;
     }
 
+    // ---------------------------------------------------------------- virtual scroll
+    // Only flat rows virtualize; tree and detail panels are variable-height, so `virtual`
+    // falls back to the standard table there (warned once).
+    private _virtualWarned = false;
+
+    get useVirtual(): boolean {
+        if (!this._options?.virtual) {
+            return false;
+        }
+        if (this.isTreeMode || this.detailPanels.length > 0) {
+            if (!this._virtualWarned) {
+                this._virtualWarned = true;
+                console.warn('[lib-list-table] `virtual` is ignored with tree mode or detail panels; rendering the standard table.');
+            }
+            return false;
+        }
+        return true;
+    }
+
+    /** Row height (px) for the viewport's fixed-size strategy, read from the --lt-row-height token.
+     *  Must equal the rendered row height or the virtual scroll position drifts. */
+    rowHeightPx = 46;
+
+    // Probe the --lt-row-height token in real px. Re-run on resize/zoom so the fixed
+    // itemSize keeps matching the rendered row height.
+    private measureRowHeightPx(): number {
+        const host = this.el?.nativeElement as HTMLElement | undefined;
+        if (!host) {
+            return 0;
+        }
+        const probe = document.createElement('div');
+        probe.style.cssText = 'position:absolute;visibility:hidden;height:var(--lt-row-height, 2.9rem);';
+        host.appendChild(probe);
+        const h = probe.getBoundingClientRect().height;
+        host.removeChild(probe);
+        return h > 0 ? Math.round(h) : 0;
+    }
+
+    // Seeds the height after first paint and re-runs from the viewport ResizeObserver (outside
+    // Angular) on resize. Enters the zone only when it changed, so the itemSize binding stays aligned.
+    private reprobeRowHeight(): void {
+        const h = this.measureRowHeightPx();
+        if (h > 0 && h !== this.rowHeightPx) {
+            this.ngZone.run(() => (this.rowHeightPx = h));
+        }
+    }
+
+    /** Grid tracks for the virtual header and rows, mirroring the standard table's colgroup
+     *  (select gutter, columns, menu gutter) so header and body stay column-aligned. */
+    virtualGridTemplate(): string {
+        const tracks: string[] = [];
+        if (!this.options?.noSelect) {
+            tracks.push(`${this.GUTTER_COL_PX}px`);
+        }
+        this.visibleColumns.forEach((c) => {
+            tracks.push(c.width != null ? `${c.width}px` : `minmax(${c.minWidth ?? this.DEFAULT_MIN_WIDTH}px, 1fr)`);
+        });
+        if (!this.options?.noMenu) {
+            tracks.push(`${this.GUTTER_COL_PX}px`);
+        }
+        return tracks.join(' ');
+    }
+
+    @ViewChild('vhead') private vheadRef?: ElementRef<HTMLElement>;
+    @ViewChild('vheadclip') private vheadClipRef?: ElementRef<HTMLElement>;
+    private _virtualViewport?: CdkVirtualScrollViewport;
+    private _viewportScrollSub?: Subscription;
+    private _viewportRO?: ResizeObserver;
+
+    // The viewport is only the visible width, so its vertical scrollbar stays on screen; the
+    // header, which lives above it, mirrors the viewport's horizontal scroll so columns stay lined up.
+    @ViewChild(CdkVirtualScrollViewport) set virtualViewport(vp: CdkVirtualScrollViewport | undefined) {
+        if (vp === this._virtualViewport) {
+            return;
+        }
+        this._viewportScrollSub?.unsubscribe();
+        this._viewportRO?.disconnect();
+        this._viewportRO = undefined;
+        this._virtualViewport = vp;
+        if (vp) {
+            // CDK injects a role-less wrapper between the rowgroup viewport and our rows; mark it
+            // presentational so a screen reader still associates the rows with the table.
+            vp.elementRef.nativeElement
+                .querySelector('.cdk-virtual-scroll-content-wrapper')
+                ?.setAttribute('role', 'presentation');
+            // elementScrolled() emits outside the Angular zone, so this only writes a style, no CD
+            this._viewportScrollSub = vp.elementScrolled().subscribe(() => this.syncHeaderScroll());
+            // Re-sync the header gutter/alignment when a scrollbar appears or the view resizes
+            // (zoom, window), and re-probe the row height so the fixed itemSize stays correct.
+            if (typeof ResizeObserver !== 'undefined') {
+                this._viewportRO = new ResizeObserver(() => {
+                    this.syncHeaderScroll();
+                    this.reprobeRowHeight();
+                });
+                this._viewportRO.observe(vp.elementRef.nativeElement);
+            }
+            this.syncHeaderScroll();
+        }
+    }
+
+    private syncHeaderScroll(): void {
+        const vp = this._virtualViewport;
+        const head = this.vheadRef?.nativeElement;
+        if (!vp || !head) {
+            return;
+        }
+        const el = vp.elementRef.nativeElement;
+        head.style.transform = `translateX(${-el.scrollLeft}px)`;
+        // reserve the vertical scrollbar's width on the header so its right edge meets the body's
+        // (0 with overlay scrollbars, a few px with classic ones)
+        const clip = this.vheadClipRef?.nativeElement;
+        if (clip) {
+            clip.style.paddingRight = `${el.offsetWidth - el.clientWidth}px`;
+        }
+    }
+
     // ---------------------------------------------------------------- cells
     private rawValue(col: ListColumn, row: any): any {
         return _.get(row, col.field || col.key);
@@ -902,17 +1027,19 @@ export class ListTableComponent implements OnInit, AfterViewInit, AfterViewCheck
         return this._openDetails.get(this.detailRowKey(row))?.has(key) ?? false;
     }
 
-    /** True when the row has at least one open panel that is still available, so the template can
-     *  skip the inner `@for` for the common no-detail row. */
-    hasOpenDetails(row: any): boolean {
+    private readonly NO_PANELS: ListDetailPanel[] = [];
+
+    /** Panels open and still available for this row, in declared order. The template renders from
+     *  this one flat list, not nested per-panel @if blocks that an optimized build can drop. */
+    openDetailPanels(row: any): ListDetailPanel[] {
         if (!this._openDetails.size) {
-            return false; // common case: no panels have ever been opened
+            return this.NO_PANELS;
         }
         const open = this._openDetails.get(this.detailRowKey(row));
         if (!open?.size) {
-            return false;
+            return this.NO_PANELS;
         }
-        return this.detailPanels.some((panel) => open.has(panel.key) && (panel.available?.(row) ?? true));
+        return this.detailPanels.filter((panel) => open.has(panel.key) && (panel.available?.(row) ?? true));
     }
 
     /** Builds the `@Input()`s for a panel from the parent row's cell context. Detail panels are
@@ -1601,7 +1728,7 @@ export class ListTableComponent implements OnInit, AfterViewInit, AfterViewCheck
         }
         event.preventDefault();
         event.stopPropagation();
-        const th = (event.target as HTMLElement)?.closest('th') as HTMLElement;
+        const th = (event.target as HTMLElement)?.closest('th, .lt-vhead-cell') as HTMLElement;
         const startWidth = col.width ?? th?.offsetWidth ?? 150;
         this.resizing = {col, startX: event.clientX, startWidth, persist: true};
         this.setupFitCompensation(col, startWidth, this.visibleColumns, (key) => this.measuredHeaderWidth(key));
@@ -1858,6 +1985,14 @@ export class ListTableComponent implements OnInit, AfterViewInit, AfterViewCheck
         host.querySelectorAll('tr.lt-row').forEach((row) => {
             // :scope > td.lt-cell keeps us on this row's own cells, not any nested grid inside a cell
             const cell = row.querySelectorAll(':scope > td.lt-cell')[colIndex] as HTMLElement | undefined;
+            if (cell) {
+                cells.push(cell);
+            }
+        });
+        // virtual mode: rows are grid divs, and only the ones in view are in the DOM (same
+        // "measures the visible window" tradeoff noted above)
+        host.querySelectorAll('.lt-vrow').forEach((row) => {
+            const cell = row.querySelectorAll(':scope > .lt-vcell')[colIndex] as HTMLElement | undefined;
             if (cell) {
                 cells.push(cell);
             }

@@ -425,6 +425,20 @@ describe('ListTableComponent', () => {
             expect(component.isDetailOpen(row, 'connections')).toBeTrue(); // the other stays open
         });
 
+        it('openDetailPanels returns the open, available panels in declared order (the render list)', () => {
+            init({columns: cols(), options: twoPanels(), rowData: [{id: 1}]});
+            const row = component.rowData[0];
+            expect(component.openDetailPanels(row)).toEqual([]);
+
+            component.toggleDetail(row, 'connections');
+            component.toggleDetail(row, 'apps');
+            // declared order (apps, connections), not the order they were opened in
+            expect(component.openDetailPanels(row).map((p) => p.key)).toEqual(['apps', 'connections']);
+
+            component.toggleDetail(row, 'apps');
+            expect(component.openDetailPanels(row).map((p) => p.key)).toEqual(['connections']);
+        });
+
         it('scopes open panels to their own row', () => {
             init({columns: cols(), options: twoPanels(), rowData: [{id: 1}, {id: 2}]});
             component.toggleDetail(component.rowData[0], 'apps');
@@ -450,7 +464,7 @@ describe('ListTableComponent', () => {
             // a background refresh replaces the row object with a fresh one of the same id
             component.rowData = [{id: 1}];
             expect(component.isDetailOpen(component.rowData[0], 'apps')).toBeTrue();
-            expect(component.hasOpenDetails(component.rowData[0])).toBeTrue();
+            expect(component.openDetailPanels(component.rowData[0]).length).toBe(1);
         });
 
         it('opens a panel on a nested row, keyed by its branch-unique tree key', () => {
@@ -462,18 +476,18 @@ describe('ListTableComponent', () => {
             expect(s1.__treeRowKey).toBeTruthy();
             component.toggleDetail(s1, 'apps');
             expect(component.isDetailOpen(s1, 'apps')).toBeTrue();
-            expect(component.hasOpenDetails(s1)).toBeTrue();
+            expect(component.openDetailPanels(s1).length).toBe(1);
         });
 
         it('treats an unavailable panel as not open, and isDetailOpen agrees', () => {
             const opts = {detailPanels: [{key: 'apps', component: AppsPanel as any, available: (r: any) => r.id !== 1}]};
             init({columns: cols(), options: opts, rowData: [{id: 1}, {id: 2}]});
             component.toggleDetail(component.rowData[0], 'apps'); // id 1 -> unavailable
-            expect(component.hasOpenDetails(component.rowData[0])).toBeFalse();
             expect(component.isDetailOpen(component.rowData[0], 'apps')).toBeFalse(); // cell state matches render
+            expect(component.openDetailPanels(component.rowData[0])).toEqual([]); // and nothing renders
             component.toggleDetail(component.rowData[1], 'apps'); // id 2 -> available
-            expect(component.hasOpenDetails(component.rowData[1])).toBeTrue();
             expect(component.isDetailOpen(component.rowData[1], 'apps')).toBeTrue();
+            expect(component.openDetailPanels(component.rowData[1]).length).toBe(1);
         });
 
         it('keeps a panel open when its row pages out and back (server-fed pages)', () => {
@@ -488,6 +502,32 @@ describe('ListTableComponent', () => {
             const opts = {detailPanels: [{key: 'apps', component: AppsPanel as any, inputs: (ctx: any) => ({parentId: ctx.row.id})}]};
             init({columns: cols(), options: opts, rowData: [{id: 7}]});
             expect(component.detailInputs(opts.detailPanels[0] as any, component.rowData[0], 0)).toEqual({parentId: 7});
+        });
+    });
+
+    describe('virtual scroll', () => {
+        it('virtualizes a flat table that opts in', () => {
+            init({columns: cols(), options: {virtual: true}, rowData: [{id: 1}]});
+            expect(component.useVirtual).toBeTrue();
+        });
+
+        it('falls back to the standard table for detail panels, warning once', () => {
+            const warn = spyOn(console, 'warn');
+            const opts = {virtual: true, detailPanels: [{key: 'apps', component: class {} as any}]};
+            init({columns: cols(), options: opts, rowData: [{id: 1}]});
+            expect(component.useVirtual).toBeFalse();
+            expect(component.useVirtual).toBeFalse(); // repeated reads during change detection
+            expect(warn).toHaveBeenCalledTimes(1);
+        });
+
+        it('builds grid tracks: a select gutter, each column, then a menu gutter', () => {
+            init({
+                columns: [{key: 'a', label: 'A', width: 120}, {key: 'b', label: 'B'}],
+                options: {virtual: true},
+                rowData: [{id: 1}],
+            });
+            const g = component.GUTTER_COL_PX;
+            expect(component.virtualGridTemplate()).toBe(`${g}px 120px minmax(${component.DEFAULT_MIN_WIDTH}px, 1fr) ${g}px`);
         });
     });
 

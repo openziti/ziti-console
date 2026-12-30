@@ -272,7 +272,7 @@
       }
     </ng-template>
 
-    <div class="lt-scroll" id="ItemTable" [class.lt-is-refreshing]="showRefreshBar" [class.lt-is-empty]="!isLoading && !rowData?.length" [attr.aria-busy]="isLoading ? 'true' : null">
+    <div class="lt-scroll" id="ItemTable" [class.lt-is-refreshing]="showRefreshBar" [class.lt-has-virtual]="useVirtual" [class.lt-is-empty]="!isLoading && !rowData?.length" [attr.aria-busy]="isLoading ? 'true' : null">
       <!-- expand/collapse control, reused by root rows and nested child rows -->
       <ng-template #treeToggle let-row="row">
         @if (canExpand(row)) {
@@ -317,19 +317,122 @@
 
       <!-- a row's open detail panels, full width, emitted right after the row at any tree level -->
       <ng-template #detailRows let-row="row" let-i="i">
-        @if (hasOpenDetails(row)) {
-          @for (panel of detailPanels; track panel.key) {
-            @if (isDetailOpen(row, panel.key) && (panel.available?.(row) ?? true)) {
-              <tr class="lt-detail-row">
-                <td [attr.colspan]="treeSpanCount" class="lt-detail-cell">
-                  <ng-container *ngComponentOutlet="panel.component; inputs: detailInputs(panel, row, i)"></ng-container>
-                </td>
-              </tr>
-            }
-          }
+        @for (panel of openDetailPanels(row); track panel.key) {
+          <tr class="lt-detail-row">
+            <td [attr.colspan]="treeSpanCount" class="lt-detail-cell">
+              <ng-container *ngComponentOutlet="panel.component; inputs: detailInputs(panel, row, i)"></ng-container>
+            </td>
+          </tr>
         }
       </ng-template>
 
+      <!-- yield to the standard table while the first-load skeleton shows, since the skeleton lives there -->
+      @if (useVirtual && !showSkeleton) {
+        <!-- virtual-scroll body: flat rows only, only the rows in view are in the DOM. Header and
+             rows are CSS-grid tracks sharing virtualGridTemplate() so columns line up; the viewport
+             scrolls vertically, the min-width wrapper scrolls horizontally for wide tables. -->
+        @if (flatRows.length) {
+          <div class="lt-virtual" role="table" [attr.aria-rowcount]="flatRows.length + 1">
+            <div class="lt-vinner" role="presentation">
+              <div class="lt-vheadclip" #vheadclip role="presentation">
+              <div class="lt-vhead" #vhead role="row" aria-rowindex="1" cdkDropList cdkDropListOrientation="horizontal" (cdkDropListDropped)="onReorder($event)" [style.grid-template-columns]="virtualGridTemplate()" [style.min-width.px]="tableMinWidth()">
+                @if (!options.noSelect) {
+                  <div class="lt-vhead-cell lt-select-cell" role="columnheader">
+                    <div
+                      class="lt-select-all"
+                      [class.checked]="allToggled"
+                      [class.indeterminate]="someSelected"
+                      (click)="toggleAll()"
+                      id="SelectAllRows"
+                    ></div>
+                  </div>
+                }
+                @for (col of visibleColumns; track trackCol($index, col)) {
+                  <div
+                    cdkDrag
+                    [cdkDragDisabled]="col.reorderable === false"
+                    class="lt-vhead-cell lt-th"
+                    role="columnheader"
+                    [ngClass]="col.cellClass"
+                    id="Header_{{ col.key }}"
+                    (dblclick)="autoSizeColumn(col, $event)"
+                  >
+                    <lib-list-header-cell
+                      [column]="col"
+                      [sortDir]="col.sortDir"
+                      (sortChanged)="onHeaderSort($event)"
+                    ></lib-list-header-cell>
+                    @if (col.resizable !== false) {
+                      <span
+                        class="lt-resize"
+                        title="Drag to resize, double-click to fit contents"
+                        (pointerdown)="startResize(col, $event)"
+                        (dblclick)="autoSizeColumn(col, $event)"
+                      ></span>
+                    }
+                  </div>
+                }
+                @if (!options.noMenu) {
+                  <div class="lt-vhead-cell lt-menu-cell" role="columnheader">
+                    <div class="lt-header-menu-trigger" (click)="openHeaderActionMenu($event)" id="ColumnMenuHeader">
+                      &#8942;
+                    </div>
+                  </div>
+                }
+              </div>
+              </div>
+              <cdk-virtual-scroll-viewport class="lt-vviewport" [itemSize]="rowHeightPx" role="rowgroup" tabindex="0" aria-label="Table rows, scrollable">
+                <div
+                  class="lt-vrow lt-row"
+                  *cdkVirtualFor="let row of flatRows; trackBy: trackRow; let i = index"
+                  role="row"
+                  [attr.aria-rowindex]="i + 2"
+                  [class.lt-row-odd]="i % 2 === 1"
+                  [class.lt-row-selected]="row.selected || row.open"
+                  [class.row-invalid]="row.invalid"
+                  [class.row-copied]="row.copied"
+                  [style.grid-template-columns]="virtualGridTemplate()"
+                  [style.min-width.px]="tableMinWidth()"
+                  [style.height.px]="rowHeightPx"
+                  (mouseenter)="onRowHover(row)"
+                  (mouseleave)="onRowLeave(row)"
+                >
+                  @if (!options.noSelect) {
+                    <div class="lt-vselect lt-select-cell" role="cell">
+                      <lib-select-cell [row]="row" [toggleItem]="toggleItem"></lib-select-cell>
+                    </div>
+                  }
+                  @for (col of visibleColumns; track trackCol($index, col)) {
+                    <div
+                      class="lt-vcell"
+                      role="cell"
+                      [ngClass]="cellClass(col)"
+                      (click)="onCellClick(col, row, i)"
+                      (mouseenter)="onCellHover(col, row, i, $event)"
+                      (mouseleave)="onCellLeave()"
+                    >
+                      <ng-container *ngTemplateOutlet="cellBody; context: {col: col, row: row, i: i}"></ng-container>
+                    </div>
+                  }
+                  @if (!options.noMenu) {
+                    <div class="lt-vmenu lt-menu-cell" role="cell">
+                      @if (row.actionList?.length) {
+                        <button
+                          type="button"
+                          class="lt-row-menu-trigger"
+                          (click)="$event.stopPropagation(); openActionMenu($event, row)"
+                          attr.id="RowMenu_{{ row.id }}"
+                          aria-label="Row actions"
+                        >&#8942;</button>
+                      }
+                    </div>
+                  }
+                </div>
+              </cdk-virtual-scroll-viewport>
+            </div>
+          </div>
+        }
+      } @else {
       <table class="lt-table" [style.min-width.px]="tableMinWidth()">
         <colgroup>
           @if (!options.noSelect) { <col class="lt-col-select" /> }
@@ -554,6 +657,7 @@
           }
         </tbody>
       </table>
+      }
       @if (!isLoading && (!rowData || rowData.length === 0)) {
         <lib-list-empty
           [variant]="filterApplied ? 'no-results' : 'empty'"

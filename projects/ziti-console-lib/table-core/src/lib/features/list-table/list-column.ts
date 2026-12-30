@@ -193,6 +193,9 @@ export interface ListTableOptions {
     /** Tree mode: render checkboxes on nested rows and include them in the selection. */
     selectChildren?: boolean;
     fitColumns?: boolean;
+    /** Virtual-scroll flat rows so only the ones in view stay in the DOM (for very large lists).
+     *  Flat rows only: ignored when `tree` or `detailPanels` is set (those are variable-height). */
+    virtual?: boolean;
     toolbar?: ListTableToolbarOptions;
     /** Full-width detail slots a cell can toggle open under its row (several at once), distinct
      *  from tree children. */
