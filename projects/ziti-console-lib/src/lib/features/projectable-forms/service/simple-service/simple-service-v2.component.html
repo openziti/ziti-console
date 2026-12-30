@@ -30,7 +30,7 @@
   </div>
   <div class="form-shell-container projectable-form-container" #formContainer>
     @if (showForm) {
-      <div class="form-shell-page form-shell-grid">
+      <div class="form-shell-page" [class.form-shell-grid]="isEdit">
         <div class="form-shell-main">
           <lib-form-section>
             <lib-form-row label="Service Name" [badge]="useStrictReadonlyForm ? '' : 'required'" forId="simpleServiceName" [error]="errors.name ? 'Name is required' : ''">
@@ -147,12 +147,14 @@
             </div>
           </lib-form-section>
         </div>
-        <aside class="form-shell-aside">
-          <lib-form-summary
-            [rows]="summaryRows"
-            [isNew]="!isEdit"
-          ></lib-form-summary>
-        </aside>
+        @if (isEdit) {
+          <aside class="form-shell-aside">
+            <lib-form-summary
+              [rows]="summaryRows"
+              [isNew]="!isEdit"
+            ></lib-form-summary>
+          </aside>
+        }
       </div>
     }
   </div>
