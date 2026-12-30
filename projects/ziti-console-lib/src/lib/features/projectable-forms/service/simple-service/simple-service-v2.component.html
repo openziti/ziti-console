@@ -1,4 +1,5 @@
 <div class="projectable-form-wrapper form-shell-wrapper simple-service-wrapper"
+  [class.ss-create]="!isEdit"
   (keyup.enter)="save($event)"
   (keyup.escape)="closeModal(true, false, 'cards', $event)"
   tabindex="0"

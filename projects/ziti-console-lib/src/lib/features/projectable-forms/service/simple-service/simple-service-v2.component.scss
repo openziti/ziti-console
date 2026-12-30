@@ -1,6 +1,12 @@
 @use '../../form-shell/form-shell';
 @use '../../form-shell/form-controls';
 
+// Create has no summary column, so header and form share one narrower width
+.ss-create {
+  .form-shell-top { max-width: 58rem; }
+  .form-shell-page { max-width: 55rem; }
+}
+
 .simple-service-hint {
   margin: 0;
   font-size: 0.8125rem;
