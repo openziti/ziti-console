@@ -7,6 +7,7 @@ import {EdgeRouterFormComponent} from './edge-router-form.component';
 import {FormSegment} from '../form-shell/form-segmented.component';
 import {FormSummaryRow} from '../form-shell/form-summary.component';
 import {AssociatedPager} from '../form-shell/associated-pager';
+import {presentIdentity} from '../form-shell/associated-present';
 
 // Beta redesign of the edge router form; logic is inherited, only the view differs.
 @Component({
@@ -36,6 +37,10 @@ export class EdgeRouterFormV2Component extends EdgeRouterFormComponent {
   // Associated lists load 5 at a time from the controller.
   readonly servicesPager = new AssociatedPager((page, size, search) => this.fetchAssociated('services', page, size, search));
   readonly identitiesPager = new AssociatedPager((page, size, search) => this.fetchAssociated('identities', page, size, search));
+
+  readonly presentIdentity = presentIdentity;
+  openService = (s: any) => this.router?.navigate(['/services/advanced/' + s?.id]);
+  openIdentity = (i: any) => this.router?.navigate(['/identities/' + i?.id]);
 
   override getAssociatedEntities() {
     if (this.formData?.id) {

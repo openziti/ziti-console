@@ -30,11 +30,11 @@ $tones: (
   background: var(--navigation);
   border: 0;
   border-radius: var(--zac-radius-control);
-  box-shadow: inset 0 0 0 1px var(--inputBorder);
+  box-shadow: inset 0 0 0 1px var(--zac-border-strong);
   cursor: text;
   transition: box-shadow 0.12s ease;
 }
-.tc--focus .tc-box { box-shadow: inset 0 0 0 1px var(--primaryColor), 0 0 0 3px color-mix(in srgb, var(--primaryColor) 16%, transparent); }
+.tc--focus .tc-box { box-shadow: inset 0 0 0 2px var(--zac-focus); }
 .tc--disabled .tc-box { background: color-mix(in srgb, var(--tableText) 4%, var(--navigation)); cursor: not-allowed; pointer-events: none; opacity: 0.7; }
 
 .tc-token {

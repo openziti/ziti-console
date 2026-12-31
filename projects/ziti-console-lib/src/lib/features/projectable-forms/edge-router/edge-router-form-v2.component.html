@@ -135,14 +135,14 @@
           <ng-content select="[slot=column-2-slot-1]"></ng-content>
           @if (hasEnrolmentToken && !extService['hideZitiRegistration']) {
             <lib-form-section heading="Enrollment">
-              <lib-qr-code
+              <lib-qr-code-v2
                 [identity]="formData"
                 [jwt]="formData.enrollmentJwt"
                 [token]="formData.enrollmentToken"
                 [expiration]="formData.enrollmentExpiresAt"
                 (doRefresh)="refreshEdgeRouter()"
                 [type]="'router'"
-              ></lib-qr-code>
+              ></lib-qr-code-v2>
             </lib-form-section>
           }
           @if (formData.id) {
@@ -151,9 +151,11 @@
                 label="Services"
                 emptyText="No services"
                 [loading]="servicesPager.loading"
-                [items]="servicesPager.names"
+                [items]="servicesPager.items"
                 [total]="servicesPager.total"
                 [page]="servicesPager.page"
+                [clickable]="true"
+                (itemSelected)="openService($event)"
                 (pageChange)="servicesPager.goTo($event)"
                 (searchChange)="servicesPager.find($event)"
               ></lib-form-associated-group>
@@ -161,9 +163,12 @@
                 label="Identities"
                 emptyText="No identities"
                 [loading]="identitiesPager.loading"
-                [items]="identitiesPager.names"
+                [items]="identitiesPager.items"
                 [total]="identitiesPager.total"
                 [page]="identitiesPager.page"
+                [clickable]="true"
+                [present]="presentIdentity"
+                (itemSelected)="openIdentity($event)"
                 (pageChange)="identitiesPager.goTo($event)"
                 (searchChange)="identitiesPager.find($event)"
               ></lib-form-associated-group>

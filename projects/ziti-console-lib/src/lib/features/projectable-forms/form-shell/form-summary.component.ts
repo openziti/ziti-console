@@ -12,7 +12,7 @@ export interface FormSummaryRow {
 
 export interface FormSummaryChip {
   text: string;
-  state: 'added' | 'removed';
+  state: 'added' | 'removed' | 'current';
 }
 
 @Component({
@@ -25,6 +25,9 @@ export class FormSummaryComponent implements DoCheck {
   @Input() heading = 'Summary';
   @Input() rows: FormSummaryRow[] = [];
   @Input() isNew = false;
+  // When true the card stays visible with nothing changed, showing the current values as a read-only
+  // recap (instead of collapsing away and leaving an empty column).
+  @Input() showResting = false;
 
   private static readonly CHIP_CAP = 8;
   private expandedRows = new Set<string>();
@@ -77,14 +80,23 @@ export class FormSummaryComponent implements DoCheck {
 
   get changedCount(): number { return this.changedRows.length; }
 
+  // A resting card stays visible with nothing changed; the amber accent is dropped while there is
+  // nothing unsaved and the body shows a placeholder in place of the change list.
+  get resting(): boolean { return this.showResting && this.changedCount === 0; }
+
+  get displayRows(): FormSummaryRow[] { return this.changedRows; }
+
   get stateLabel(): string { return `${this.changedCount} unsaved ${this.changedCount === 1 ? 'change' : 'changes'}`; }
 
   expanded = false;
 
   toggle() { this.expanded = !this.expanded; }
 
-  // Each time the card appears it starts collapsed.
   ngDoCheck() {
+    // A resting card has nothing below it to push down, so it stays open and its change list is never
+    // auto-collapsed on a change.
+    if (this.showResting) { return; }
+    // Elsewhere the diff card starts collapsed each time it appears.
     if (!this.changedCount) { this.expanded = false; }
   }
 }

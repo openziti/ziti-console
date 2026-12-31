@@ -122,25 +122,27 @@
           <lib-form-section heading="Associated entities">
             <lib-form-associated-group
               label="Edge Routers"
-              helpText="Preview list of all Edge Routers that this Service Edge Router Policy is associated with."
               emptyText="No edge routers"
+              [clickable]="true"
               [loading]="edgeRoutersPager.loading"
-              [items]="edgeRoutersPager.names"
+              [items]="edgeRoutersPager.items"
               [total]="edgeRoutersPager.total"
               [page]="edgeRoutersPager.page"
               (pageChange)="edgeRoutersPager.goTo($event)"
               (searchChange)="edgeRoutersPager.find($event)"
+              (itemSelected)="openEdgeRouter($event)"
             ></lib-form-associated-group>
             <lib-form-associated-group
               label="Services"
-              helpText="Preview list of all Services that this Service Edge Router Policy is associated with."
               emptyText="No services"
+              [clickable]="true"
               [loading]="servicesPager.loading"
-              [items]="servicesPager.names"
+              [items]="servicesPager.items"
               [total]="servicesPager.total"
               [page]="servicesPager.page"
               (pageChange)="servicesPager.goTo($event)"
               (searchChange)="servicesPager.find($event)"
+              (itemSelected)="openService($event)"
             ></lib-form-associated-group>
           </lib-form-section>
           @if (showApiCalls) {

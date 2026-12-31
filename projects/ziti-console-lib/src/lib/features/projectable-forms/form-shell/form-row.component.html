@@ -1,4 +1,4 @@
-<div class="frow">
+<div class="frow" [class.frow-inline]="inline">
   @if (label) {
     <div class="frow-label-row">
       <label [attr.for]="forId || null">{{label}}</label>

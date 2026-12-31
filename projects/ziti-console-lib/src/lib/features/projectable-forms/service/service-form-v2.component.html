@@ -183,20 +183,21 @@
                 [local]="true"
                 [loading]="svc.associatedConfigsLoading"
                 [items]="svc.addedConfigs"
+                [present]="presentConfig"
                 [clickable]="true"
-                (itemSelected)="svc.previewConfig($event, router)"
+                (itemSelected)="svc.previewConfig($event.name, router)"
                 [removable]="!useStrictReadonlyForm"
-                (itemRemoved)="removeConfigByName($event)"
+                (itemRemoved)="svc.removeConfig($event)"
               ></lib-form-associated-group>
             }
             @if (canReadRelated('service-policies')) {
               <lib-form-associated-group
                 label="Service Policies"
-                helpText="Preview list of all service policies that this service is associated with."
                 emptyText="No service policies"
                 [clickable]="true"
+                [present]="presentPolicy"
                 [loading]="policiesPager.loading"
-                [items]="policiesPager.names"
+                [items]="policiesPager.items"
                 [total]="policiesPager.total"
                 [page]="policiesPager.page"
                 (pageChange)="policiesPager.goTo($event)"
@@ -206,11 +207,11 @@
             }
             <lib-form-associated-group
               label="Terminators"
-              helpText="Preview list of all terminators that this service is associated with."
               emptyText="No terminators"
               [clickable]="true"
+              [present]="presentTerminator"
               [loading]="terminatorsPager.loading"
-              [items]="terminatorsPager.names"
+              [items]="terminatorsPager.items"
               [total]="terminatorsPager.total"
               [page]="terminatorsPager.page"
               (pageChange)="terminatorsPager.goTo($event)"

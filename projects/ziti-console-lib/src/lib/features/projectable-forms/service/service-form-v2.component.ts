@@ -6,6 +6,7 @@ import {isEqual} from 'lodash';
 import {ServiceFormComponent} from './service-form.component';
 import {FormSegment} from '../form-shell/form-segmented.component';
 import {AssociatedPager} from '../form-shell/associated-pager';
+import {PresentedItem} from '../form-shell/form-associated-group.component';
 import {FormSummaryRow} from '../form-shell/form-summary.component';
 import {URLS} from '../../../urls';
 
@@ -79,17 +80,41 @@ export class ServiceFormV2Component extends ServiceFormComponent {
     super.headerActionRequested(action);
   }
 
-  removeConfigByName(name: string) {
-    const config = (this.svc.addedConfigs || []).find((c: any) => c?.name === name);
-    if (config) this.svc.removeConfig(config);
+  openPolicy(policy: any) {
+    this.router.navigate(['/service-policies/' + policy?.id]);
   }
 
-  openPolicy(name: string) {
-    this.router.navigate(['/service-policies/' + this.policiesPager.items.find((i) => i.name === name)?.id]);
+  openTerminator(terminator: any) {
+    this.router.navigate(['/terminators/' + terminator?.id]);
   }
 
-  openTerminator(name: string) {
-    this.router.navigate(['/terminators/' + this.terminatorsPager.items.find((i) => i.name === name)?.id]);
+  // Each associated list shows what the row is: the config's type, the policy's Dial/Bind, the
+  // terminator's address, router and protocol. The badge kind drives its colour in the group.
+  readonly presentConfig = (c: any): PresentedItem => {
+    const type = this.configTypeName(c);
+    return {label: c?.name ?? String(c), badge: type ? {text: type, kind: 'type'} : undefined};
+  };
+
+  readonly presentPolicy = (p: any): PresentedItem => {
+    const name = p?.name ?? String(p);
+    const type = p?.type ? String(p.type) : '';
+    return type ? {label: name, badge: {text: type, kind: type.toLowerCase() === 'bind' ? 'bind' : 'dial'}} : {label: name};
+  };
+
+  readonly presentTerminator = (t: any): PresentedItem => {
+    const binding = t?.binding ? String(t.binding) : '';
+    const router = t?.routerName || t?.router?.name || '';
+    return {
+      label: t?.address ?? t?.name ?? String(t),
+      mono: true,
+      meta: router || undefined,
+      badge: binding ? {text: binding, kind: 'proto'} : undefined,
+    };
+  };
+
+  private configTypeName(c: any): string {
+    const type = (this.svc?.configTypes || []).find((x: any) => x?.id === c?.configTypeId);
+    return type?.name || c?.configType?.name || '';
   }
 
   readonly configViewOptions: FormSegment[] = [

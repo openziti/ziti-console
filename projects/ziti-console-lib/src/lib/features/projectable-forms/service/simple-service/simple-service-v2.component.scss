@@ -3,8 +3,8 @@
 
 // Create has no summary column, so header and form share one narrower width
 .ss-create {
-  .form-shell-top { max-width: 58rem; }
-  .form-shell-page { max-width: 55rem; }
+  .form-shell-top { max-width: 49.5rem; }
+  .form-shell-page { max-width: 47rem; }
 }
 
 .simple-service-hint {
@@ -13,6 +13,7 @@
   color: var(--subText);
 }
 
+// Group heading for the row below it, matched to the standard form-row label.
 .ss-sub {
   margin-top: 0.25rem;
   font-size: 0.875rem;
@@ -20,14 +21,18 @@
   color: var(--tableText);
 }
 
+// The sub-label reads as the heading for the row right below it, so pull that row up to sit close,
+// trimming the section's standard 1.25rem gap down to about 0.375rem.
+.ss-sub + .ss-grid { margin-top: -0.875rem; }
+
 // SDK Only switch, then address / port (and protocol when hosting) on one line
 .ss-grid {
   display: grid;
-  gap: 1.25rem 1.5rem;
+  gap: 1.25rem 0.75rem;
   align-items: start;
 
-  &--access { grid-template-columns: auto minmax(0, 1fr) 8rem; }
-  &--host { grid-template-columns: auto 8rem minmax(0, 1fr) 8rem; }
+  &--access { grid-template-columns: auto minmax(0, 1fr) 6rem; }
+  &--host { grid-template-columns: auto 7rem minmax(0, 1fr) 6rem; }
 
   @media (max-width: 40rem) {
     &--access, &--host { grid-template-columns: minmax(0, 1fr); }

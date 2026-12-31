@@ -52,6 +52,13 @@ body {
   --zac-radius-control: 0.5rem;
   --zac-radius-nested: 0.375rem;
   --zac-radius-card: 0.75rem;
+  // focus colour for the redesigned controls: >= 3:1 against the surfaces and the resting border (non-text contrast)
+  --zac-focus: #0027ab;
+  // associated-entity role pills (Dial / Bind); dark.css lifts these for the dark surface
+  --assoc-dial: #0027ab;
+  --assoc-dial-bg: #eaeeff;
+  --assoc-bind: #0d7a6f;
+  --assoc-bind-bg: #e3f6f2;
   --placeholder: #c6ccd7;
   --text: #000;
   --tableText: #22222a;

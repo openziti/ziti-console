@@ -354,11 +354,6 @@
           <ng-content select="[slot=column-2-slot-1]"></ng-content>
           @if (showApiCalls) {
             <lib-form-section heading="API Calls">
-              <div class="pc-actions">
-                @for (action of apiOptions; track action.id) {
-                  <button type="button" class="hdr-btn" (click)="apiActionRequested(action)">{{action.label}}</button>
-                }
-              </div>
               <div class="api-url-row">
                 <input class="form-field-input" [value]="apiCallURL" readonly/>
                 <button type="button" class="url-copy icon-copy copy-text" aria-label="Copy URL" (click)="copyToClipboard(apiCallURL)"></button>

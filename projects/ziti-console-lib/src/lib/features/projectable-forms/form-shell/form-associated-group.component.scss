@@ -1,13 +1,13 @@
 :host { display: block; min-width: 0; }
 
-.fag { display: flex; flex-direction: column; gap: 0.625rem; }
+.fag { display: flex; flex-direction: column; gap: 0.5rem; }
 
 .fag-head { display: flex; align-items: center; gap: 0.5rem; }
 
 .fag-toggle {
   display: inline-flex;
   align-items: center;
-  gap: 0.5rem;
+  gap: 0.25rem;
   padding: 0;
   border: 0;
   background: none;
@@ -15,100 +15,82 @@
   color: var(--tableText);
   cursor: pointer;
 
-  svg { color: var(--subText); transition: transform 0.15s ease; &.open { transform: rotate(90deg); } }
-  &:hover svg { color: var(--primaryColor); }
-  &:focus-visible { outline: 0.125rem solid var(--primaryColor); outline-offset: 0.125rem; border-radius: 0.25rem; }
+  .fag-chev { color: var(--subText); transition: transform 0.15s ease; &.open { transform: rotate(90deg); } }
+  &:hover .fag-chev { color: var(--tableText); }
+  &:focus-visible { outline: 0.125rem solid var(--zac-focus); outline-offset: 0.125rem; border-radius: 0.25rem; }
 }
 
 .fag-label { font-size: 0.875rem; font-weight: 700; }
 
+// Count of associated items, promoted out of the footer so the quantity reads at a glance.
+.fag-count {
+  margin-left: 0.125rem;
+  font-size: 0.6875rem;
+  font-weight: 700;
+  line-height: 1;
+  padding: 0.18rem 0.42rem;
+  border-radius: 999px;
+  color: var(--zac-focus);
+  background: color-mix(in srgb, var(--zac-focus) 13%, transparent);
+  font-variant-numeric: tabular-nums;
 
-.fag-info {
-  width: 1rem;
-  height: 1rem;
-  font-size: 1rem;
-  color: var(--subText);
-  cursor: help;
-  &:hover, &:focus-visible { color: var(--primaryColor); outline: 0; }
+  &.zero { color: var(--subText); background: color-mix(in srgb, var(--subText) 13%, transparent); }
 }
 
-// list is inset so bullets line up under the label text, past the chevron
-.fll { display: flex; flex-direction: column; gap: 0.25rem; margin-left: 1.375rem; }
+.fll { display: flex; flex-direction: column; }
 
-.fll-filterbar { margin-bottom: 0.25rem; }
+.fll-filterbar { margin-bottom: 0.5rem; }
 
-// Compact search box in the list table's search style (soft ring, no icon).
 .fll-search { position: relative; display: flex; align-items: center; }
 // !important because global input resets pin width/background/border on every input.
 .fll-search-input {
   width: 100% !important;
-  height: 2rem !important;
-  padding: 0 0.625rem !important;
-  font-size: 0.8125rem !important;
+  height: 1.9rem !important;
+  padding: 0 0.6rem !important;
+  font-size: 0.78rem !important;
   color: var(--tableText);
   background: var(--navigation) !important;
   border: 0 !important;
   border-radius: var(--zac-radius-control) !important;
-  box-shadow: inset 0 0 0 1px var(--inputBorder) !important;
+  box-shadow: inset 0 0 0 1px var(--zac-border-strong) !important;
   outline: none !important;
   transition: box-shadow 0.12s ease;
 
   &::placeholder { color: var(--placeholder, var(--subText)); }
-  &:focus { box-shadow: inset 0 0 0 1px var(--primaryColor), 0 0 0 3px color-mix(in srgb, var(--primaryColor) 16%, transparent) !important; }
+  &:focus { box-shadow: inset 0 0 0 2px var(--zac-focus) !important; }
 }
 
-.fll-list {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-}
+.fll-list { list-style: none; margin: 0; padding: 0; }
 
+// Compact divided rows (no tile fill): a hairline between rows, name left, badge pinned right.
 .fll-item {
-  position: relative;
   display: flex;
+  position: relative;
   align-items: center;
-  min-width: 0;
-  padding: 0.3125rem 0;
+  gap: 0.55rem;
+  padding: 0.25rem 0.15rem;
+  border-bottom: 0.5px solid color-mix(in srgb, var(--inputBorder) 70%, transparent);
   font-size: 0.8125rem;
   font-weight: 500;
   color: var(--tableText);
 
+  // Whole-row navigation: tint the row on hover so the click target reads as the entire row.
+  &.clickable:hover { background: color-mix(in srgb, var(--zac-focus) 7%, transparent); }
 }
+
+// name only takes the room it needs so the badge can pin right; the two-line variant grows instead.
+.fll-main { flex: 0 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 0.1rem; }
+.fll-item.has-meta .fll-main { flex: 1 1 auto; }
 
 .fll-name {
   min-width: 0;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
+  &.mono { font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace; font-size: 0.78rem; }
 }
 
-.fll-name { flex: 1 1 auto; }
-
-// !important because the global button reset paints every <button> dark.
-.fll-remove {
-  flex: none;
-  display: inline-flex !important;
-  align-items: center;
-  justify-content: center;
-  width: 1.5rem !important;
-  height: 1.5rem !important;
-  min-width: 0 !important;
-  margin: 0 0 0 0.5rem !important;
-  padding: 0 !important;
-  font-size: 1.125rem;
-  line-height: 1;
-  color: var(--subText) !important;
-  background: transparent !important;
-  border: 0 !important;
-  border-radius: var(--zac-radius-control) !important;
-  cursor: pointer;
-
-  &:hover, &:focus-visible {
-    color: var(--red) !important;
-    background: color-mix(in srgb, var(--red) 10%, transparent) !important;
-    outline: none;
-  }
-}
+.fll-meta { font-size: 0.6875rem; color: var(--subText); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
 .fll-link {
   padding: 0;
@@ -118,12 +100,62 @@
   color: inherit;
   text-align: left;
   cursor: pointer;
+  &:hover, &:focus-visible { outline: 0; color: var(--zac-focus); }
+  // Keyboard focus keeps an underline as its visible indicator; plain hover just recolors.
+  &:focus-visible { text-decoration: underline; text-underline-offset: 0.2rem; }
 
-  &:hover, &:focus-visible {
-    outline: 0;
-    color: var(--primaryColor);
-    text-decoration: underline;
-    text-underline-offset: 0.2rem;
+  // Stretch the real link's click area over the whole row so a click anywhere navigates. The row
+  // actions (remove button) sit above this via z-index so they still take their own clicks.
+  &::after { content: ''; position: absolute; inset: 0; }
+}
+
+// Row action, revealed next to the name on hover (the list-table pattern), not pinned to the far edge.
+// !important because the global button reset paints every <button> dark.
+.fll-remove {
+  position: relative;
+  z-index: 1;
+  flex: none;
+  display: inline-flex !important;
+  align-items: center;
+  justify-content: center;
+  width: 1.4rem !important;
+  height: 1.4rem !important;
+  min-width: 0 !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  font-size: 1.05rem;
+  line-height: 1;
+  color: var(--subText) !important;
+  background: transparent !important;
+  border: 0 !important;
+  border-radius: 0.35rem !important;
+  cursor: pointer;
+  opacity: 0;
+  transition: opacity 0.1s ease;
+
+  &:hover, &:focus-visible { color: var(--red) !important; background: color-mix(in srgb, var(--red) 12%, transparent) !important; outline: none; }
+}
+.fll-item:hover .fll-remove, .fll-remove:focus-visible { opacity: 1; }
+
+.fll-badge {
+  flex: none;
+  margin-left: auto;
+  font-size: 0.625rem;
+  font-weight: 700;
+  letter-spacing: 0.01em;
+  line-height: 1;
+  padding: 0.2rem 0.4rem;
+  border-radius: 0.3rem;
+  white-space: nowrap;
+
+  // Dial / Bind carry meaning, so they get a soft colour fill; the pairs flip for dark mode.
+  &.dial { color: var(--assoc-dial); background: var(--assoc-dial-bg); }
+  &.bind { color: var(--assoc-bind); background: var(--assoc-bind-bg); }
+  // Type / protocol are identifiers, so they stay a neutral grey pill.
+  &.type, &.proto {
+    color: var(--subText);
+    background: color-mix(in srgb, var(--subText) 14%, var(--navigation));
+    font-weight: 600;
   }
 }
 
@@ -132,8 +164,8 @@
   align-items: center;
   justify-content: space-between;
   gap: 0.5rem;
-  padding-top: 0.5rem;
-  font-size: 0.75rem;
+  padding-top: 0.6rem;
+  font-size: 0.72rem;
   color: var(--subText);
   font-variant-numeric: tabular-nums;
 }
@@ -141,14 +173,14 @@
 .fll-nav {
   display: inline-flex;
   align-items: center;
-  gap: 0.5rem;
+  gap: 0.4rem;
 
   button {
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    width: 1.625rem;
-    height: 1.625rem;
+    width: 1.5rem;
+    height: 1.5rem;
     padding: 0;
     border: 1px solid var(--inputBorder);
     border-radius: 0.4rem;
@@ -156,15 +188,15 @@
     color: var(--tableText);
     cursor: pointer;
 
-    &:hover:not(:disabled) { color: var(--primaryColor); border-color: var(--primaryColor); }
-    &:focus-visible { outline: 0.125rem solid var(--primaryColor); outline-offset: 0.0625rem; }
+    &:hover:not(:disabled) { color: var(--zac-focus); border-color: var(--zac-focus); }
+    &:focus-visible { outline: 0.125rem solid var(--zac-focus); outline-offset: 0.0625rem; }
     &:disabled { opacity: 0.4; cursor: not-allowed; }
   }
 }
 
-.fll-page { min-width: 2.25rem; text-align: center; color: var(--tableText); font-weight: 600; }
+.fll-page { min-width: 2.1rem; text-align: center; color: var(--tableText); font-weight: 600; }
 
-.fll-empty { margin: 0; padding: 0.25rem 0; font-size: 0.8125rem; color: var(--subText); }
+.fll-empty { margin: 0 0 0.3rem; padding: 0.4rem 0.1rem; font-size: 0.8125rem; color: var(--subText); }
 
 .fll-skeleton {
   display: flex;
@@ -173,8 +205,8 @@
   padding: 0.25rem 0;
 
   span {
-    height: 1rem;
-    border-radius: 0.3rem;
+    height: 1.9rem;
+    border-radius: 0.5rem;
     background: color-mix(in srgb, var(--tableText) 7%, var(--navigation));
     animation: fll-pulse 1.2s ease-in-out infinite;
   }

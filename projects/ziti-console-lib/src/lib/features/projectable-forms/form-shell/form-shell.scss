@@ -109,7 +109,7 @@
     box-sizing: border-box;
     padding: 0;
 
-    &:focus-visible { outline: 2px solid var(--primaryColor); outline-offset: 2px; }
+    &:focus-visible { outline: 2px solid var(--zac-focus); outline-offset: 2px; }
 
     // outline copy glyph replaces the old icon-font / bitmap icon
     &::before {
@@ -147,7 +147,7 @@
   transition: border-color 0.12s ease, color 0.12s ease, background 0.12s ease;
 
   &:hover { color: var(--primaryColor); border-color: var(--primaryColor); background: color-mix(in srgb, var(--primaryColor) 6%, var(--navigation)); }
-  &:focus-visible { outline: 0.125rem solid var(--primaryColor); outline-offset: 0.125rem; }
+  &:focus-visible { outline: 0.125rem solid var(--zac-focus); outline-offset: 0.125rem; }
 }
 
 .more-link {
@@ -203,6 +203,7 @@
 
   &:hover { filter: brightness(1.08); }
   &:active { filter: brightness(0.92); }
+  &:focus-visible { outline: 0.125rem solid var(--zac-focus); outline-offset: 0.125rem; }
 
   &.disabled {
     opacity: 0.3;

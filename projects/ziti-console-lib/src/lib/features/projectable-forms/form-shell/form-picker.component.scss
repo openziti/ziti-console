@@ -24,8 +24,8 @@
 
   &:focus-visible, &.is-open {
     outline: none;
-    border-color: var(--primaryColor) !important;
-    box-shadow: 0 0 0 0.1875rem color-mix(in srgb, var(--primaryColor) 18%, transparent);
+    border-color: var(--zac-focus) !important;
+    box-shadow: inset 0 0 0 1px var(--zac-focus);
   }
   &:disabled { opacity: 0.55; cursor: not-allowed; }
 }
