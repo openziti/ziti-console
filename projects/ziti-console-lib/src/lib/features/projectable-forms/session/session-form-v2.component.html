@@ -1,0 +1,96 @@
+<div class="projectable-form-wrapper form-shell-wrapper"
+  (keyup.enter)="save($event)"
+  (keyup.escape)="closeModal(false)"
+  >
+  <div class="form-shell-top">
+    <lib-form-page-header
+      backLabel="Back to Sessions"
+      heading="Session details"
+      [name]="formData.id || ''"
+      (back)="headerActionRequested({name: 'close'})"
+      >
+      <lib-form-segmented ariaLabel="Form view" [options]="viewOptions" [value]="formView" (valueChange)="formView = $event"></lib-form-segmented>
+      @if (!useStrictReadonlyForm) {
+        @for (action of headerMoreActions; track action.name) {
+          <button type="button" class="hdr-btn" (click)="headerActionRequested(action)">{{action.label}}</button>
+        }
+        @if (saveMenuActions.length > 1) {
+          <lib-multi-action-button
+            [actions]="saveMenuActions"
+            (actionRequested)="onSaveMenuAction($event)"
+          ></lib-multi-action-button>
+        }
+      }
+    </lib-form-page-header>
+  </div>
+  <div class="form-shell-container projectable-form-container" #formContainer>
+    @if (formView === 'simple') {
+      <div class="form-shell-page form-shell-grid">
+        <div class="form-shell-main">
+          <lib-form-section heading="Details">
+            <lib-form-row label="ID">
+              <span class="detail-value">{{formData.id}}</span>
+            </lib-form-row>
+            <lib-form-row label="Type">
+              <span class="detail-value">{{formData.type}}</span>
+            </lib-form-row>
+            <div class="form-shell-pair">
+              <lib-form-row label="Created At">
+                <span class="detail-value">{{moment(formData.createdAt).format("M/D/YYYY h:mm A")}}</span>
+              </lib-form-row>
+              <lib-form-row label="Updated At">
+                <span class="detail-value">{{moment(formData.updatedAt).format("M/D/YYYY h:mm A")}}</span>
+              </lib-form-row>
+            </div>
+          </lib-form-section>
+          <lib-form-section heading="Related">
+            <lib-form-row label="Service Name">
+              <a class="detail-link" [href]="'./services/' + formData.service.id" (click)="serviceNameLinkClicked($event)">{{formData.service.name}}</a>
+            </lib-form-row>
+            <lib-form-row label="Identity Name">
+              <a class="detail-link" [href]="'./identities/' + associatedIdentity.id" (click)="identityNameLinkClicked($event)">{{associatedIdentity.name}}</a>
+              @if (identityLoading) {
+                <span class="detail-spinner"></span>
+              }
+            </lib-form-row>
+            <lib-form-row label="API Session ID">
+              <a class="detail-link" [href]="'./api-sessions/' + formData.apiSessionId" (click)="apiSessionLinkClicked($event)">{{formData.apiSessionId}}</a>
+            </lib-form-row>
+          </lib-form-section>
+          <ng-content select="[slot=column-1-slot-1]"></ng-content>
+        </div>
+        <aside class="form-shell-aside">
+          <ng-content select="[slot=column-2-slot-1]"></ng-content>
+          <lib-form-section heading="Associated entities">
+            <lib-form-associated-group
+              label="Edge Routers"
+              emptyText="No edge routers"
+              [local]="true"
+              [items]="associatedEdgeRouters"
+              [clickable]="true"
+              (itemSelected)="previewEdgeRouter($event, router)"
+            ></lib-form-associated-group>
+            <lib-form-associated-group
+              label="Service Policies"
+              emptyText="No service policies"
+              [local]="true"
+              [items]="associatedServicePolicies"
+              [clickable]="true"
+              (itemSelected)="previewServicePolicy($event, router)"
+            ></lib-form-associated-group>
+          </lib-form-section>
+        </aside>
+      </div>
+    }
+    @if (formView === 'raw') {
+      <div class="form-shell-page">
+        @if (formData) {
+          <lib-json-view [(data)]="formData" [readOnly]="useStrictReadonlyForm"></lib-json-view>
+        }
+      </div>
+    }
+  </div>
+</div>
+@if (isLoading) {
+  <lib-loading-indicator [isLoading]="isLoading"></lib-loading-indicator>
+}

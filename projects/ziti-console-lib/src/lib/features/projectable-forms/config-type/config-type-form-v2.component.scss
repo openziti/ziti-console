@@ -1,0 +1,8 @@
+@use '../form-shell/form-shell';
+@use '../form-shell/form-controls';
+
+// The schema editor keeps its own height cap.
+.schema-json-editor ::ng-deep #jsoneditor {
+  max-height: 32rem;
+  overflow: hidden;
+}

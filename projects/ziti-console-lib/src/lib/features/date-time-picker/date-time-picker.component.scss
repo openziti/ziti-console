@@ -66,7 +66,7 @@
   border-style: solid;
   border-width: var(--inputBorderWidth);
   border-color: var(--inputBorder);
-  border-radius: var(--inputBorderRadius);
+  border-radius: var(--zac-radius-control);
   box-shadow: 0rem 0.1875rem 0.3125rem 0.0625rem var(--boxShadow);
   padding: var(--paddingMedium);
   display: flex;
@@ -163,7 +163,7 @@
     color: var(--tableText);
     background-color: var(--navigation) !important;
     border: 1px solid var(--inputBorder) !important;
-    border-radius: var(--radius-control, 0.45rem) !important;
+    border-radius: var(--zac-radius-control) !important;
     box-sizing: border-box;
 
     &:focus {
@@ -182,7 +182,7 @@
     width: 1.875rem;
     min-width: 0;
     border: 0;
-    border-radius: var(--radius-control, 0.45rem);
+    border-radius: var(--zac-radius-control);
     background: transparent;
     color: var(--icon);
 
@@ -196,7 +196,7 @@
   background-color: var(--navigation);
   border-color: var(--inputBorder);
   border-width: 1px;
-  border-radius: 0.75rem;
+  border-radius: var(--zac-radius-card);
   box-shadow: 0 0.5rem 1.5rem var(--shadow, rgba(0, 0, 0, 0.12));
 
   .dtp-time {

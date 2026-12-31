@@ -1,0 +1,71 @@
+<div class="csd">
+  <header class="csd-head">
+    <div class="csd-headings">
+      <h2 class="csd-title">{{ isEdit ? 'Update summary' : 'Execution summary' }}</h2>
+      <p class="csd-sub">The following entities were {{ isEdit ? 'updated' : 'created' }} for this service.</p>
+    </div>
+    <button type="button" class="csd-close" aria-label="Close" (click)="close()"></button>
+  </header>
+
+  <div class="csd-body">
+    @if (hasCreationError) {
+      <p class="csd-alert" role="alert">One or more resources failed to create. Review the details below and retry.</p>
+    }
+
+    <div class="csd-panel">
+      @for (group of summaryData; track group) {
+        <section class="csd-group">
+          <h3 class="csd-group-title">{{ group.title }}</h3>
+          <ul class="csd-list">
+            @for (entity of group.entities; track entity) {
+              <li class="csd-row" [class.has-error]="entity.status === 'error'">
+                @if (entity.status === 'loading') {
+                  <span class="csd-spinner" role="status" aria-label="Creating"></span>
+                } @else if (entity.status === 'error') {
+                  <span class="csd-badge csd-badge--error" aria-label="Failed">!</span>
+                } @else {
+                  <span class="csd-badge csd-badge--ok" aria-label="Created">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5 9-11" /></svg>
+                  </span>
+                }
+                <span class="csd-name" [title]="entity.name">{{ entity.name.length > 0 ? entity.name : 'SimpleService' }}</span>
+                @if (entity.status === 'error') {
+                  <button type="button" class="csd-retry" (click)="doRetry(entity)">Retry</button>
+                }
+              </li>
+            }
+          </ul>
+        </section>
+      }
+    </div>
+
+    <div class="csd-copy">
+      <span class="csd-copy-label">Copy links</span>
+      <div class="csd-copy-actions">
+        <button type="button" class="csd-btn" [class.is-copied]="copied === 'cli'" (click)="copyCliCommands()">
+          @if (copied === 'cli') {
+            <svg class="csd-btn-icon csd-btn-icon--ok" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5 9-11" /></svg>
+          } @else {
+            <svg class="csd-btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2" /><path d="M5 15V5a2 2 0 0 1 2-2h10" /></svg>
+          }
+          CLI commands
+        </button>
+        <button type="button" class="csd-btn" [class.is-copied]="copied === 'api'" (click)="copyAPIRequests()">
+          @if (copied === 'api') {
+            <svg class="csd-btn-icon csd-btn-icon--ok" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5 9-11" /></svg>
+          } @else {
+            <svg class="csd-btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2" /><path d="M5 15V5a2 2 0 0 1 2-2h10" /></svg>
+          }
+          API requests
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <footer class="csd-foot">
+    @if (!isEdit) {
+      <button type="button" class="csd-action csd-action--ghost" (click)="confirm()">Create another</button>
+    }
+    <button type="button" class="csd-action csd-action--primary" (click)="done()">Done</button>
+  </footer>
+</div>

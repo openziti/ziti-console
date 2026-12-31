@@ -3,6 +3,7 @@ import {MatDialogRef} from '@angular/material/dialog';
 import {IdentityFormComponent} from './identity-form.component';
 import {TokenMemo} from '../form-shell/token-memo';
 import {AssociatedPager} from '../form-shell/associated-pager';
+import {PresentedItem} from '../form-shell/form-associated-group.component';
 import {FormSummaryRow} from '../form-shell/form-summary.component';
 import {isEqual} from 'lodash';
 import {accessLevelOf, AccessLevel} from './identity-permissions';
@@ -57,6 +58,17 @@ export class IdentityFormV2Component extends IdentityFormComponent {
     const items = result?.data || [];
     return {items, total: result?.meta?.pagination?.totalCount ?? items.length};
   }
+
+  // A service policy's own role (Dial or Bind) reads as a coloured badge; anything else shows name only.
+  readonly presentServicePolicy = (p: any): PresentedItem => {
+    const type = p?.type ? String(p.type) : '';
+    return type
+      ? {label: p?.name ?? String(p), badge: {text: type, kind: type.toLowerCase() === 'bind' ? 'bind' : 'dial'}}
+      : {label: p?.name ?? String(p)};
+  };
+
+  openService = (s: any) => this.router?.navigate(['/services/advanced/' + s?.id]);
+  openServicePolicy = (p: any) => this.router?.navigate(['/service-policies/' + p?.id]);
 
   readonly attributeTone = (): 'blue' => 'blue';
   readonly normalizeAttribute = (raw: string): string => {
@@ -143,9 +155,9 @@ export class IdentityFormV2Component extends IdentityFormComponent {
       rows.push({label: 'UPDB Username', value: this.enrollmentType === 'updb' ? (d.enrollment?.updb || '-') : '-', saved: s ? (typeOf(s.enrollment) === 'updb' ? (s.enrollment?.updb || '-') : '-') : undefined});
     }
     if (this.showPermissions) {
-      const levelLabel = (level: AccessLevel) => ({admin: 'Full admin', readonly: 'Read-only admin', custom: 'Custom access'}[level as string] || '-');
+      const levelLabel = (level: AccessLevel) => ({admin: 'Full admin', readonly: 'Read-only admin', custom: 'Custom access'}[level as string] || 'Non-admin');
       const tokens = (o: any) => (o?.permissions || []).filter((t: string) => t !== 'admin' && t !== 'admin_readonly');
-      rows.push({label: 'Access level', value: levelLabel(this.accessLevel), saved: s ? levelLabel(accessLevelOf(!!s.isAdmin, s.permissions)) : undefined});
+      rows.push({label: 'Admin access level', value: levelLabel(this.accessLevel), saved: s ? levelLabel(accessLevelOf(!!s.isAdmin, s.permissions)) : undefined});
       rows.push({label: 'Permissions', value: '', list: tokens(d), savedList: s ? tokens(s) : undefined});
     } else {
       rows.push({label: 'Admin', value: d.isAdmin ? 'Yes' : 'No', tone: d.isAdmin ? 'primary' : 'muted', saved: s ? (s.isAdmin ? 'Yes' : 'No') : undefined});

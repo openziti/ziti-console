@@ -1,0 +1,182 @@
+<div class="projectable-form-wrapper form-shell-wrapper"
+  (keyup.enter)="save($event)"
+  (keyup.escape)="closeModal(false)"
+  tabindex="0"
+  >
+  <div class="form-shell-top">
+    <lib-form-page-header
+      backLabel="Back to Certificate Authorities"
+      [heading]="formData.id ? 'Edit certificate authority' : 'Create certificate authority'"
+      [name]="formData.id ? (initData?.name || formData.name) : ''"
+      [badges]="badges"
+      (back)="headerActionRequested({name: 'close'})"
+      >
+      <lib-form-segmented ariaLabel="Form view" [options]="viewOptions" [value]="formView" (valueChange)="formView = $event"></lib-form-segmented>
+      @if (!useStrictReadonlyForm) {
+        @for (action of headerMoreActions; track action.name) {
+          <button type="button" class="hdr-btn" (click)="headerActionRequested(action)">{{action.label}}</button>
+        }
+      }
+      @if (!useStrictReadonlyForm) {
+        @if (saveMenuActions.length > 1) {
+          <lib-multi-action-button
+            [actions]="saveMenuActions"
+            (actionRequested)="onSaveMenuAction($event)"
+          ></lib-multi-action-button>
+        } @else {
+          <button type="button" class="hdr-save" [class.disabled]="svc.saveDisabled || formDataInvalid || formPermissionSaveDisabled" [attr.title]="formPermissionSaveTooltip || null" (click)="!(svc.saveDisabled || formDataInvalid || formPermissionSaveDisabled) && headerActionRequested({name: 'save'})">Save</button>
+        }
+      }
+    </lib-form-page-header>
+  </div>
+  <div class="form-shell-container projectable-form-container" #formContainer>
+    @if (formView === 'simple') {
+      <div class="form-shell-page form-shell-grid">
+        <div class="form-shell-main">
+          <lib-form-section>
+            <lib-form-row label="Certificate Authority Name" [badge]="useStrictReadonlyForm ? '' : 'required'" forId="caName" [error]="errors['name'] ? 'Name is required' : ''">
+              <input id="caName" class="form-field-input" placeholder="Name this Certificate Authority" [ngClass]="{error: errors['name']}" [attr.aria-invalid]="!!errors['name']" [(ngModel)]="formData.name" [disabled]="useStrictReadonlyForm" />
+            </lib-form-row>
+            <lib-form-row label="Identity Name Format" [badge]="useStrictReadonlyForm ? '' : 'optional'" forId="caIdentityNameFormat" hint="The identity name format used to name automatically enrolling identities. Defaults to [caName]-[commonName]">
+              <input id="caIdentityNameFormat" class="form-field-input" placeholder="Defaults to [caName]-[commonName]" [ngClass]="{error: errors['identityNameFormat']}" [(ngModel)]="formData.identityNameFormat" [disabled]="useStrictReadonlyForm" />
+            </lib-form-row>
+            <lib-form-row label="Identity Roles" [badge]="useStrictReadonlyForm ? '' : 'optional'" hint="The identity roles to give to automatically enrolling identities">
+              <lib-token-combo
+                ariaLabel="Identity Roles"
+                [maxVisibleChips]="3"
+                allowCustom
+                chipOptions
+                keepChosenVisible
+                [filterSuggestionsLocally]="true"
+                [searchDelay]="0"
+                [ngModel]="roleTokens.tokens"
+                (ngModelChange)="roleTokens.change($event)"
+                [suggestions]="roleTokens.suggestions"
+                [normalizeToken]="roleTokens.normalize"
+                [toneFor]="roleTokens.tone"
+                [disabled]="useStrictReadonlyForm"
+                placeholder="Type to filter and enter to assign"
+              ></lib-token-combo>
+            </lib-form-row>
+          </lib-form-section>
+          <lib-form-section heading="Enrollment Options">
+            <div class="form-shell-pair">
+              <lib-form-row label="Auto Enroll" hint="Allows client certificates of the CA to automatically enroll when encountered">
+                <lib-form-segmented ariaLabel="Auto Enroll" [options]="yesNo" [value]="!!(formData.isAutoCaEnrollmentEnabled)" [disabled]="false" (valueChange)="toggleSwitch('isAutoCaEnrollmentEnabled')"></lib-form-segmented>
+              </lib-form-row>
+              <lib-form-row label="OTT Enroll" hint="Allows client certificates of the CA to enroll if an identity with an ottca enrollment was created">
+                <lib-form-segmented ariaLabel="OTT Enroll" [options]="yesNo" [value]="!!(formData.isOttCaEnrollmentEnabled)" [disabled]="false" (valueChange)="toggleSwitch('isOttCaEnrollmentEnabled')"></lib-form-segmented>
+              </lib-form-row>
+              <lib-form-row label="Auth Enabled" hint="Allows client certificates of the CA to attempt to enroll">
+                <lib-form-segmented ariaLabel="Auth Enabled" [options]="yesNo" [value]="!!(formData.isAuthEnabled)" [disabled]="false" (valueChange)="toggleSwitch('isAuthEnabled')"></lib-form-segmented>
+              </lib-form-row>
+            </div>
+          </lib-form-section>
+          <lib-form-section heading="External ID Claim">
+            <lib-form-row label="Use External ID Claim" hint="Configuration used to pull values out of the x509 client certificate used to match identity externalId">
+              <lib-form-segmented ariaLabel="External ID Claim" [options]="yesNo" [value]="!!(externalIdClaim)" [disabled]="false" (valueChange)="externalIdClaim = !externalIdClaim; externalIdClaimChanged()"></lib-form-segmented>
+            </lib-form-row>
+            <div class="claim-fields" [class.disabled]="!externalIdClaim">
+              <div class="form-shell-pair">
+                <lib-form-row label="Location" forId="ClaimLocation" hint="Defines which value(s) in an x509 certificate will be processed">
+                  <select [(ngModel)]="claimLocation" id="ClaimLocation" class="form-field-dropdown" [disabled]="!externalIdClaim" [ngClass]="{error: errors['claimLocation']}">
+                    <option value="">Select an option</option>
+                    @for (loc of locations; track loc) {
+                      <option [value]="loc">{{ loc }}</option>
+                    }
+                  </select>
+                </lib-form-row>
+                <lib-form-row label="Matcher" forId="ClaimMatcher" hint="Defines how values from location will be filtered">
+                  <select [(ngModel)]="matcher" id="ClaimMatcher" class="form-field-dropdown" [disabled]="!externalIdClaim" [ngClass]="{error: errors['matcher']}">
+                    <option value="">Select an option</option>
+                    @for (matcher of matchers; track matcher) {
+                      <option [value]="matcher">{{ matcher }}</option>
+                    }
+                  </select>
+                </lib-form-row>
+              </div>
+              <div class="form-shell-pair">
+                <lib-form-row label="Parser" forId="ClaimParser" hint="Defines how values from location filtered by matcher will be parsed">
+                  <select [(ngModel)]="parser" id="ClaimParser" class="form-field-dropdown" [disabled]="!externalIdClaim" [ngClass]="{error: errors['parser']}">
+                    <option value="">Select an option</option>
+                    @for (parser of parsers; track parser) {
+                      <option [value]="parser">{{ parser }}</option>
+                    }
+                  </select>
+                </lib-form-row>
+                <lib-form-row label="Index" forId="ClaimIndex" hint="Should multiple values still be available after location, matcher, and parser processing the integer value here will be used from the set">
+                  <input id="ClaimIndex" class="form-field-input" type="number" placeholder="Enter a number" [(ngModel)]="index" [ngClass]="{error: errors['index']}" [disabled]="!externalIdClaim"/>
+                </lib-form-row>
+              </div>
+              <div class="form-shell-pair">
+                <lib-form-row label="Match Criteria" forId="ClaimMatcherCriteria" hint="Defines the PREFIX, SUFFIX, or SCHEME to look for based on matcher">
+                  <input id="ClaimMatcherCriteria" class="form-field-input" placeholder="Enter matcher criteria" [(ngModel)]="matcherCriteria" [ngClass]="{error: errors['matcherCriteria']}" [disabled]="!externalIdClaim"/>
+                </lib-form-row>
+                <lib-form-row label="Parser Criteria" forId="ClaimParserCriteria" hint="Defines the criteria to provide to parser">
+                  <input id="ClaimParserCriteria" class="form-field-input" placeholder="Enter parser criteria" [(ngModel)]="parserCriteria" [ngClass]="{error: errors['parserCriteria']}" [disabled]="!externalIdClaim"/>
+                </lib-form-row>
+              </div>
+            </div>
+          </lib-form-section>
+          <lib-form-section>
+            <lib-form-row label="PEM" badge="required" forId="caCertPem" [error]="errors['certPem'] ? 'PEM is required' : ''">
+              <textarea id="caCertPem" class="form-field-input pem-input" placeholder="Paste pem contents or select file" [(ngModel)]="formData.certPem" [ngClass]="{error: errors['certPem']}"></textarea>
+              <div class="pem-actions">
+                <button type="button" class="hdr-btn" (click)="openFileSelect($event)">
+                  Select File
+                  @if (fileSelectOpening) {
+                    <span class="pem-spinner"></span>
+                  }
+                </button>
+                <input #fileSelect type="file" style="display:none" (change)="selectPemFile($event)">
+              </div>
+            </lib-form-row>
+          </lib-form-section>
+          <button type="button" class="more-link" [attr.aria-expanded]="showMore" (click)="showMore = !showMore; showMoreChanged(showMore)">
+            <svg [class.open]="showMore" aria-hidden="true" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6" /></svg>
+            Show More Options
+          </button>
+          <div class="form-shell-main" [hidden]="!showMore">
+            <lib-form-section>
+              <lib-form-row label="Custom Tags" [badge]="'optional'">
+                <lib-custom-tags [(tags)]="formData.tags" [readOnly]="useStrictReadonlyForm"></lib-custom-tags>
+              </lib-form-row>
+            </lib-form-section>
+          </div>
+        </div>
+        <aside class="form-shell-aside">
+          <lib-form-summary
+            [rows]="summaryRows"
+            [isNew]="!formData.id"
+          ></lib-form-summary>
+          @if (formData.id && !this.formData.isVerified) {
+            <lib-form-section heading="Verification">
+              <a class="hdr-btn verify-link" href="./{{this.basePath}}/{{this.formData.id}}/verify" (click)="verifyCertificate($event)">Verify Certificate</a>
+            </lib-form-section>
+          }
+          @if (showApiCalls) {
+            <lib-form-section heading="API Calls">
+              <div class="api-url-row">
+                <input class="form-field-input" [value]="apiCallURL" readonly/>
+                <button type="button" class="url-copy icon-copy copy-text" aria-label="Copy URL" (click)="copyToClipboard(apiCallURL)"></button>
+              </div>
+              @if (formData) {
+                <lib-json-view [(data)]="apiData" [readOnly]="true" [showCopy]="true"></lib-json-view>
+              }
+            </lib-form-section>
+          }
+        </aside>
+      </div>
+    }
+    @if (formView === 'raw') {
+      <div class="form-shell-page">
+        @if (formData) {
+          <lib-json-view [(data)]="formData" [readOnly]="useStrictReadonlyForm"></lib-json-view>
+        }
+      </div>
+    }
+  </div>
+</div>
+@if (isLoading) {
+  <lib-loading-indicator [isLoading]="isLoading"></lib-loading-indicator>
+}

@@ -1,0 +1,29 @@
+@use '../form-shell/form-shell';
+@use '../form-shell/form-controls';
+
+.detail-value {
+  font-size: 0.875rem;
+  color: var(--tableText);
+  word-break: break-all;
+}
+
+.detail-link {
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: var(--primaryColor);
+  text-decoration: none;
+  word-break: break-all;
+
+  &:hover { text-decoration: underline; }
+}
+
+.detail-spinner {
+  display: inline-block;
+  width: 0.75rem;
+  height: 0.75rem;
+  margin-left: 0.5rem;
+  border: 2px solid var(--primaryColor);
+  border-top-color: transparent;
+  border-radius: 50%;
+  animation: loading 0.5s infinite linear;
+}

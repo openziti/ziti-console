@@ -107,8 +107,7 @@ export class EdgeRouterFormComponent extends ProjectableForm implements OnInit, 
       }
     }
     this.getEdgeRouterRoleAttributes();
-    this.svc.getAssociatedServices(this.formData.id);
-    this.svc.getAssociatedIdentities(this.formData.id);
+    this.getAssociatedEntities();
     this.svc.getAuthPolicies().then(result => {
       this.authPolicies = result;
     });
@@ -116,6 +115,11 @@ export class EdgeRouterFormComponent extends ProjectableForm implements OnInit, 
     unset(this.formData, '_links');
     this.initData = cloneDeep(this.formData);
     this.extService.updateFormData(this.formData);
+  }
+
+  getAssociatedEntities() {
+    this.svc.getAssociatedServices(this.formData.id);
+    this.svc.getAssociatedIdentities(this.formData.id);
   }
 
   getEdgeRouterRoleAttributes() {

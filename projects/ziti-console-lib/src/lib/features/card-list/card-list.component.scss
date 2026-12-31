@@ -41,7 +41,7 @@
 
       &:hover {
         background-color: #fff;
-        border-radius: var(--inputBorderRadius);
+        border-radius: var(--zac-radius-control);
         filter: brightness(90%);
         transition: .3s;
       }

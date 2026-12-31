@@ -1,0 +1,13 @@
+@use '../form-shell/form-shell';
+@use '../form-shell/form-controls';
+
+.cfg-editor {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.form-field-dropdown.disabled {
+  opacity: 0.7;
+  pointer-events: none;
+}

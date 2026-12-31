@@ -33,6 +33,8 @@ export type TokenTone = 'blue' | 'green' | 'violet' | 'amber' | 'neutral';
 })
 export class TokenComboComponent implements ControlValueAccessor, OnChanges, OnDestroy {
   @Input() placeholder = '';
+  // Accessible name for the search input; pass the visible row label.
+  @Input() ariaLabel = '';
   @Input() suggestions: string[] = [];
   // Debounce before emitting `search`; 0 for local lists, ~250 for an API-backed typeahead.
   @Input() searchDelay = 200;
@@ -311,11 +313,16 @@ export class TokenComboComponent implements ControlValueAccessor, OnChanges, OnD
     }
   }
 
-  onBlur(): void {
+  onBlur(event?: FocusEvent): void {
     this.focused = false;
     this.onTouched();
     if (this.allowCustom && this.query.trim()) {
       this.commitCustom();
+    }
+    // Close on Tab-out, but not when focus stays on an inner control that refocuses the input.
+    const next = event?.relatedTarget as Node | null;
+    if (!next || !this.root?.nativeElement.contains(next)) {
+      this.closePanel();
     }
   }
 

@@ -26,6 +26,8 @@ import {PreviewSelectionsComponent} from "../../../preview-selections/preview-se
     standalone: false
 })
 export class SimpleServiceComponent extends ProjectableForm {
+  // Legacy creation-summary dialog; the beta (V2) form overrides this with the reskinned one.
+  protected summaryDialogComponent: any = CreationSummaryDialogComponent;
   @Input() serviceRoleAttributes: any[] = [];
   @Input() identityRoleAttributes: any[] = [];
   @Input() identityNamedAttributes: any[] = [];
@@ -653,7 +655,7 @@ export class SimpleServiceComponent extends ProjectableForm {
       summaryData: summaryData,
       isEdit: this.isEdit
     };
-    this.dialogRef = this.dialogForm.open(CreationSummaryDialogComponent, {
+    this.dialogRef = this.dialogForm.open(this.summaryDialogComponent, {
       data: data,
       autoFocus: false,
     });

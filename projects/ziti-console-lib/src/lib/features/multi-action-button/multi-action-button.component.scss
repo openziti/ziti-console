@@ -164,7 +164,7 @@
 
         .form-field-action {
             height: 2.25rem;
-            border-radius: var(--inputBorderRadius);
+            border-radius: var(--zac-radius-control);
             box-shadow: 0 1px 2px color-mix(in srgb, var(--shadow, #000) 25%, transparent);
 
             .primary-action-button,
@@ -185,12 +185,12 @@
             .primary-action-button {
                 min-width: 4.5rem;
                 padding: 0 1.1rem;
-                border-radius: var(--inputBorderRadius) 0 0 var(--inputBorderRadius);
+                border-radius: var(--zac-radius-control) 0 0 var(--zac-radius-control);
             }
 
             .secondary-action-button {
                 width: 2.125rem;
-                border-radius: 0 var(--inputBorderRadius) var(--inputBorderRadius) 0;
+                border-radius: 0 var(--zac-radius-control) var(--zac-radius-control) 0;
 
                 // divider between Save and the menu arrow
                 &::before {

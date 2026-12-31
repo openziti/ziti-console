@@ -12,4 +12,6 @@ export class FormRowComponent {
   @Input() hint = '';
   @Input() error = '';
   @Input() forId = '';
+  // lay the label and control on one row (label left, control right) instead of stacked
+  @Input() inline = false;
 }

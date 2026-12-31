@@ -376,13 +376,13 @@ export abstract class ProjectableForm extends ExtendableComponent implements DoC
         return isNil(val) || (isArray(val) && isEmpty(val));
     }
 
-    copyToClipboard(val) {
+    copyToClipboard(val, what = 'API call URL') {
         navigator.clipboard.writeText(val);
         const growlerData = new GrowlerModel(
             'success',
             'Success',
             `Text Copied`,
-            `API call URL copied to clipboard`,
+            `${what} copied to clipboard`,
         );
         this.growlerService.show(growlerData);
     }

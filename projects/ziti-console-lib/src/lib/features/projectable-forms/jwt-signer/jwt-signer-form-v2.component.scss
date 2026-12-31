@@ -1,0 +1,48 @@
+@use '../form-shell/form-shell';
+@use '../form-shell/form-controls';
+
+.help-btn {
+  align-self: flex-start;
+}
+
+.pem-input {
+  // the shared .form-field-input locks a single-line height, so release it for a real textarea
+  height: auto !important;
+  min-height: 9rem !important;
+  padding: 0.625rem 0.75rem !important;
+  resize: vertical;
+  font-family: monospace;
+  font-size: 0.8125rem !important;
+  line-height: 1.5;
+  vertical-align: top;
+  box-sizing: border-box;
+}
+
+.pem-actions {
+  display: flex;
+  margin-top: 0.5rem;
+}
+
+.oidc-verify {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.oidc-actions {
+  display: flex;
+}
+
+.oidc-verified {
+  background: var(--green);
+}
+
+.oidc-spinner {
+  width: 0.75rem;
+  height: 0.75rem;
+  margin-left: 0.5rem;
+  border: 2px solid var(--offWhite_ALWAYS);
+  border-top-color: transparent;
+  border-radius: 50%;
+  animation: loading 0.5s infinite linear;
+}

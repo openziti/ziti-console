@@ -7,12 +7,20 @@
   position: relative;
   padding: 1.25rem;
   background: var(--navigation);
-  border: 0.0625rem solid var(--nf-panel-border, var(--inputBorder));
-  border-radius: 0.625rem;
+  border: 0.0625rem solid color-mix(in srgb, var(--zac-border-strong) 45%, var(--navigation));
+  border-radius: var(--zac-radius-card);
+}
+
+.fsec-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  padding-bottom: 0.875rem;
 }
 
 .fsec-title {
-  margin: 0 0 1rem;
+  margin: 0;
   font-size: 1rem;
   font-weight: 700;
   color: var(--tableText);
