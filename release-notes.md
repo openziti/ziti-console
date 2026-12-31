@@ -1,3 +1,15 @@
+# app-ziti-console-v4.10.0
+# ziti-console-lib-v1.10.0
+## Feature/Improvements
+* [Issue #1050](https://github.com/openziti/ziti-console/issues/1050) - Reskin the entity create and edit forms (Service, Edge Router, Edge Router Policy, Service Edge Router Policy, Auth Policy, Certificate Authority, Configuration, Config Type, API Session, Session, Terminator, and Transit Router) and the service-type card picker in the new design system
+* [Issue #1067](https://github.com/openziti/ziti-console/issues/1067) - Add virtual scrolling to the standard list-table so very large data sets stay fast to scroll
+* [PR #1059](https://github.com/openziti/ziti-console/pull/1059) - Hide the empty-state "Create" button on read-only list pages (Sessions, API Sessions, and Terminators)
+## Bug Fixes
+* [Issue #1063](https://github.com/openziti/ziti-console/issues/1063) - Fix the Simple Service form breaking when the service name is pasted
+* [Issue #1066](https://github.com/openziti/ziti-console/issues/1066) - Fix the typo in the Simple Service card description
+* [PR #1068](https://github.com/openziti/ziti-console/pull/1068) - Fix detail-panel rows not rendering under an optimized production build
+
+
 # app-ziti-console-v4.9.1
 # ziti-console-lib-v1.9.1
 ## Feature/Improvements
