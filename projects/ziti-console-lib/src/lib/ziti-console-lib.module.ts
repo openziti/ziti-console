@@ -108,6 +108,7 @@ import { IdentityPermissionsModalComponent } from "./features/projectable-forms/
 import { TokenComboComponent } from "./features/token-combo/token-combo.component";
 import { FormAssociatedGroupComponent } from "./features/projectable-forms/form-shell/form-associated-group.component";
 import { FormTabsComponent } from "./features/projectable-forms/form-shell/form-tabs.component";
+import { FormFieldInputDefaultsDirective } from "./features/projectable-forms/form-shell/form-field-input-defaults.directive";
 import { FormHeaderComponent } from './features/projectable-forms/form-header/form-header.component';
 import { FormFieldContainerComponent } from './features/projectable-forms/form-field-container/form-field-container.component';
 import { MatTooltipModule } from '@angular/material/tooltip';
@@ -117,6 +118,7 @@ import { FormFieldToggleComponent } from './features/projectable-forms/form-fiel
 import { JsonViewComponent } from './features/json-view/json-view.component';
 import { TagSelectorComponent } from './features/tag-selector/tag-selector.component';
 import { QrCodeComponent } from './features/qr-code/qr-code.component';
+import { QrCodeV2Component } from './features/qr-code/qr-code-v2.component';
 import { TableCellTokenComponent } from './features/data-table/cells/table-cell-token/table-cell-token.component';
 import {GrowlerModule} from "./features/messaging/growler.module";
 import {OSTooltipComponent} from './features/data-table/tooltips/os-tooltip.component'
@@ -152,6 +154,7 @@ import { SimpleServiceComponent } from './features/projectable-forms/service/sim
 import { SimpleServiceV2Component } from './features/projectable-forms/service/simple-service/simple-service-v2.component';
 import { CardComponent } from './features/card/card.component';
 import { CreationSummaryDialogComponent } from './features/creation-summary-dialog/creation-summary-dialog.component';
+import { CreationSummaryDialogV2Component } from './features/creation-summary-dialog/creation-summary-dialog-v2.component';
 import { MatAutocompleteModule } from '@angular/material/autocomplete';
 import { ConfigEditorComponent } from './features/config-editor/config-editor.component';
 import { EdgeRouterPoliciesPageComponent } from './pages/edge-router-policies/edge-router-policies-page.component';
@@ -283,6 +286,7 @@ import {
         TokenComboComponent,
         IdentityPermissionsModalComponent,
         FormTabsComponent,
+        FormFieldInputDefaultsDirective,
         EdgeRouterFormComponent,
         TransitRouterFormComponent,
         HiddenColumnsBarComponent,
@@ -296,6 +300,7 @@ import {
         JsonViewComponent,
         TagSelectorComponent,
         QrCodeComponent,
+        QrCodeV2Component,
         TableCellTokenComponent,
         OSTooltipComponent,
         SDKTooltipComponent,
@@ -329,6 +334,7 @@ import {
         SimpleServiceV2Component,
         CardComponent,
         CreationSummaryDialogComponent,
+        CreationSummaryDialogV2Component,
         ConfigEditorComponent,
         ServicePoliciesPageComponent,
         ServicePoliciesListPageComponent,

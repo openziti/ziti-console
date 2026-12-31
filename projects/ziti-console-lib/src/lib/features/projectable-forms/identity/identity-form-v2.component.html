@@ -92,8 +92,12 @@
 
           <div class="form-shell-main" [hidden]="!showMore">
             @if (showPermissions) {
-              <lib-form-section heading="Access level">
-                <div class="access-options" role="radiogroup" aria-label="Access level">
+              <lib-form-section heading="Admin access level">
+                <div class="access-options" role="radiogroup" aria-label="Admin access level">
+                  <div class="access-option" role="radio" [attr.tabindex]="useStrictReadonlyForm ? -1 : 0" [attr.aria-disabled]="useStrictReadonlyForm" [class.on]="accessLevel === null" [class.disabled]="useStrictReadonlyForm" [attr.aria-checked]="accessLevel === null" (click)="chooseAccess('none')" (keydown.enter)="chooseAccess('none')" (keydown.space)="$event.preventDefault(); chooseAccess('none')">
+                    <span class="access-radio"></span>
+                    <span class="access-text"><span class="access-title">Non-admin</span><span class="access-desc">A standard identity with no administrative access to the network.</span></span>
+                  </div>
                   <div class="access-option" role="radio" [attr.tabindex]="useStrictReadonlyForm ? -1 : 0" [attr.aria-disabled]="useStrictReadonlyForm" [class.on]="accessLevel === 'admin'" [class.disabled]="useStrictReadonlyForm" [attr.aria-checked]="accessLevel === 'admin'" (click)="chooseAccess('admin')" (keydown.enter)="chooseAccess('admin')" (keydown.space)="$event.preventDefault(); chooseAccess('admin')">
                     <span class="access-radio"></span>
                     <span class="access-text"><span class="access-title">Full admin</span><span class="access-desc">Grant create, read, update, and delete access for all network resources.</span></span>
@@ -204,12 +208,12 @@
           @if (isEdit && (hasEnrolmentToken || hasAuthenticator)) {
             <lib-form-section heading="Enrollment">
               @if (jwtExpired !== undefined && !showResetToken) {
-                <span class="enroll-expiry" [class.expired-text]="jwtExpired">
-                  {{jwtExpired ? 'EXPIRED' : 'EXPIRES'}} {{expirationDate}}
+                <span section-actions class="enroll-badge" [class.expired]="jwtExpired">
+                  {{jwtExpired ? 'Expired' : 'Expires'}} {{expirationDate}}
                 </span>
               }
               @if (!useStrictReadonlyForm) {
-                <lib-qr-code
+                <lib-qr-code-v2
                   [identity]="formData"
                   [jwt]="jwt"
                   [expiration]="enrollmentExpiration"
@@ -217,7 +221,7 @@
                   [type]="'identity'"
                   [canExpand]="true"
                   (doRefresh)="refreshIdentity(true)"
-                ></lib-qr-code>
+                ></lib-qr-code-v2>
               }
             </lib-form-section>
           }
@@ -260,36 +264,31 @@
               @if (canReadRelated('services')) {
                 <lib-form-associated-group
                   label="Services"
-                  helpText="Preview list of all services that this Identity is associated with."
                   emptyText="No services"
                   [clickable]="true"
                   [loading]="servicesPager.loading"
-                  [items]="servicesPager.names"
+                  [items]="servicesPager.items"
                   [total]="servicesPager.total"
                   [page]="servicesPager.page"
                   (pageChange)="servicesPager.goTo($event)"
                   (searchChange)="servicesPager.find($event)"
-                  (itemSelected)="serviceSelected($event)"
+                  (itemSelected)="openService($event)"
                 ></lib-form-associated-group>
               }
               @if (canReadRelated('service-policies')) {
                 <lib-form-associated-group
                   label="Service Policies"
-                  helpText="Preview list of all service policies that this Identity is associated with."
                   emptyText="No service policies"
+                  [clickable]="true"
+                  [present]="presentServicePolicy"
                   [loading]="servicePoliciesPager.loading"
-                  [items]="servicePoliciesPager.names"
+                  [items]="servicePoliciesPager.items"
                   [total]="servicePoliciesPager.total"
                   [page]="servicePoliciesPager.page"
                   (pageChange)="servicePoliciesPager.goTo($event)"
                   (searchChange)="servicePoliciesPager.find($event)"
+                  (itemSelected)="openServicePolicy($event)"
                 ></lib-form-associated-group>
-              }
-              @if (testResultOpen) {
-                <div class="svc-test-result test-result-open">
-                  <div class="close icon-close" (click)="closeTestResult()"></div>
-                  <div class="result-container" [innerHTML]="testResult" ></div>
-                </div>
               }
             </lib-form-section>
           }

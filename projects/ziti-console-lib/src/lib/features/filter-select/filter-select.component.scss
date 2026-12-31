@@ -169,6 +169,14 @@
   box-sizing: border-box !important;
 }
 
+// Focused state: use the design-system focus ring (solid border plus a 1px inset),
+// replacing Material's soft default glow so this dropdown matches the other reskin controls.
+:host ::ng-deep .lib-filter-select.mat-focused .mat-mdc-text-field-wrapper {
+  border-color: var(--zac-focus) !important;
+  box-shadow: inset 0 0 0 1px var(--zac-focus) !important;
+  outline: none !important;
+}
+
 :host ::ng-deep .lib-filter-select .mat-mdc-select-value-text,
 :host ::ng-deep .lib-filter-select .mat-mdc-select-min-line {
   color: #111827 !important;

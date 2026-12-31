@@ -1,0 +1,253 @@
+:host { display: block; }
+
+// Reskinned creation summary: one flat card on the design-system surface, matching the V2 forms.
+.csd {
+  display: flex;
+  flex-direction: column;
+  width: min(33rem, 92vw);
+  max-height: 88vh;
+  color: var(--tableText);
+  background: var(--navigation);
+  border: 1px solid var(--inputBorder);
+  border-radius: var(--zac-radius-card);
+  box-shadow: 0 1.5rem 4rem var(--shadow, rgba(0, 0, 0, 0.3));
+  overflow: hidden;
+}
+
+.csd-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 1.25rem 1.5rem 1rem;
+  border-bottom: 1px solid var(--inputBorder);
+}
+
+.csd-title {
+  margin: 0;
+  font-size: 1.25rem;
+  font-weight: 800;
+  letter-spacing: -0.01em;
+  color: var(--tableText);
+}
+
+.csd-sub {
+  margin: 0.25rem 0 0;
+  font-size: 0.8125rem;
+  color: var(--subText);
+}
+
+// Close glyph built from two bars so it needs no icon font or image.
+.csd-close {
+  position: relative;
+  flex: none;
+  width: 2rem;
+  height: 2rem;
+  padding: 0;
+  color: var(--subText);
+  background: transparent;
+  border: 0;
+  border-radius: var(--zac-radius-nested);
+  cursor: pointer;
+
+  &::before, &::after {
+    content: '';
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: 0.875rem;
+    height: 2px;
+    background: currentColor;
+    border-radius: 1px;
+    transform: translate(-50%, -50%) rotate(45deg);
+  }
+  &::after { transform: translate(-50%, -50%) rotate(-45deg); }
+  &:hover { color: var(--tableText); background: color-mix(in srgb, var(--tableText) 8%, transparent); }
+  &:focus-visible { outline: 0.125rem solid var(--zac-focus); outline-offset: 0.125rem; }
+}
+
+.csd-body {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  padding: 1.25rem 1.5rem;
+  overflow-y: auto;
+  min-height: 0;
+}
+
+.csd-alert {
+  margin: 0;
+  padding: 0.625rem 0.75rem;
+  font-size: 0.8125rem;
+  color: var(--red);
+  background: color-mix(in srgb, var(--red) 8%, var(--navigation));
+  border: 1px solid color-mix(in srgb, var(--red) 35%, var(--inputBorder));
+  border-radius: var(--zac-radius-nested);
+}
+
+// Grouped entities sit in one shaded panel, the forms' flat-nesting treatment.
+.csd-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  padding: 1rem 1.125rem;
+  background: var(--zac-surface-nested);
+  border: 1px solid var(--inputBorder);
+  border-radius: var(--zac-radius-nested);
+}
+
+.csd-group { display: flex; flex-direction: column; gap: 0.375rem; }
+
+.csd-group-title {
+  margin: 0;
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  color: color-mix(in srgb, var(--tableText) 55%, var(--navigation));
+}
+
+.csd-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.125rem;
+}
+
+.csd-row {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.25rem 0;
+  font-size: 0.9375rem;
+  color: var(--tableText);
+}
+
+.csd-name {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-weight: 500;
+}
+
+.csd-badge {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 1.125rem;
+  height: 1.125rem;
+  border-radius: 50%;
+  color: var(--offWhite_ALWAYS, #fff);
+
+  svg { width: 0.75rem; height: 0.75rem; }
+}
+.csd-badge--ok { background: var(--lt-positive, #16a34a); }
+.csd-badge--error { background: var(--red); font-size: 0.75rem; font-weight: 800; line-height: 1; }
+
+.csd-retry {
+  margin-left: auto;
+  height: 1.625rem;
+  padding: 0 0.625rem;
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--red);
+  background: transparent;
+  border: 1px solid color-mix(in srgb, var(--red) 40%, var(--inputBorder));
+  border-radius: var(--zac-radius-nested);
+  cursor: pointer;
+
+  &:hover { background: color-mix(in srgb, var(--red) 8%, var(--navigation)); }
+  &:focus-visible { outline: 0.125rem solid var(--zac-focus); outline-offset: 0.125rem; }
+}
+
+.csd-copy { display: flex; flex-direction: column; gap: 0.5rem; }
+
+.csd-copy-label {
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  color: color-mix(in srgb, var(--tableText) 55%, var(--navigation));
+}
+
+.csd-copy-actions { display: flex; flex-wrap: wrap; gap: 0.625rem; }
+
+.csd-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  height: 2.25rem;
+  padding: 0 0.875rem;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: var(--tableText);
+  background: var(--navigation);
+  border: 1px solid var(--zac-border-strong, var(--inputBorder));
+  border-radius: var(--zac-radius-control);
+  cursor: pointer;
+  transition: border-color 0.12s ease, color 0.12s ease, background 0.12s ease;
+
+  .csd-btn-icon { flex: none; width: 0.95rem; height: 0.95rem; }
+  &:hover { color: var(--primaryColor); border-color: var(--primaryColor); background: color-mix(in srgb, var(--primaryColor) 6%, var(--navigation)); }
+  &:focus-visible { outline: 0.125rem solid var(--zac-focus); outline-offset: 0.125rem; }
+
+  // Brief success state after a copy: green check and matching accent.
+  &.is-copied,
+  &.is-copied:hover {
+    color: var(--lt-positive, #16a34a);
+    border-color: color-mix(in srgb, var(--lt-positive, #16a34a) 55%, var(--inputBorder));
+    background: color-mix(in srgb, var(--lt-positive, #16a34a) 8%, var(--navigation));
+  }
+}
+
+.csd-foot {
+  display: flex;
+  justify-content: flex-end;
+  gap: 0.625rem;
+  padding: 1rem 1.5rem;
+  border-top: 1px solid var(--inputBorder);
+}
+
+.csd-action {
+  height: 2.25rem;
+  min-width: 5rem;
+  padding: 0 1.1rem;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  border-radius: var(--zac-radius-control);
+  cursor: pointer;
+  transition: filter 0.15s, border-color 0.12s, background 0.12s, color 0.12s;
+
+  &:focus-visible { outline: 0.125rem solid var(--zac-focus); outline-offset: 0.125rem; }
+}
+
+.csd-action--primary {
+  color: var(--offWhite_ALWAYS, #fff);
+  background: var(--primaryColor);
+  border: 0;
+
+  &:hover { filter: brightness(1.08); }
+  &:active { filter: brightness(0.92); }
+}
+
+.csd-action--ghost {
+  color: var(--tableText);
+  background: var(--navigation);
+  border: 1px solid var(--zac-border-strong, var(--inputBorder));
+
+  &:hover { color: var(--primaryColor); border-color: var(--primaryColor); background: color-mix(in srgb, var(--primaryColor) 6%, var(--navigation)); }
+}
+
+.csd-spinner {
+  flex: none;
+  width: 1.125rem;
+  height: 1.125rem;
+  border-radius: 50%;
+  border: 0.125rem solid color-mix(in srgb, var(--tableText) 20%, transparent);
+  border-top-color: var(--primaryColor);
+  animation: csd-spin 0.6s linear infinite;
+}
+
+@keyframes csd-spin { to { transform: rotate(360deg); } }

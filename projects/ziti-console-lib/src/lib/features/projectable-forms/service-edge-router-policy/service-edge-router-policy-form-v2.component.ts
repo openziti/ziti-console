@@ -45,6 +45,9 @@ export class ServiceEdgeRouterPolicyFormV2Component extends ServiceEdgeRouterPol
     this.servicesPager.reset();
   }
 
+  openEdgeRouter = (r: any) => this.router?.navigate(['/routers/' + r?.id]);
+  openService = (s: any) => this.router?.navigate(['/services/advanced/' + s?.id]);
+
   // The selected attribute lists are filled asynchronously after load; until then fall back to the saved roles.
   private attributesReady = false;
 

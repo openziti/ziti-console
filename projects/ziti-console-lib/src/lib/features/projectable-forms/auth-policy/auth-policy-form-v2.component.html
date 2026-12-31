@@ -64,7 +64,7 @@
           </lib-form-section>
           @if (formData.primary.cert.allowed) {
             <lib-form-section heading="Cert Options">
-              <lib-form-row label="Allow Expired Certificates" hint="Allow expired client certificates to authenticate">
+              <lib-form-row label="Allow Expired Certificates" hint="Allow expired client certificates to authenticate" [inline]="true">
                 <lib-form-segmented ariaLabel="Allow" [options]="yesNo" [value]="!!(formData.primary.cert.allowExpiredCerts)" [disabled]="false" (valueChange)="toggleAllowExpiredCerts()"></lib-form-segmented>
               </lib-form-row>
             </lib-form-section>
@@ -155,11 +155,6 @@
           </lib-form-section>
           @if (showApiCalls) {
             <lib-form-section heading="API Calls">
-              <div class="api-actions">
-                @for (action of apiOptions; track action.id) {
-                  <button type="button" class="hdr-btn" (click)="apiActionRequested(action)">{{action.label}}</button>
-                }
-              </div>
               <div class="api-url-row">
                 <input class="form-field-input" [value]="apiCallURL" readonly/>
                 <button type="button" class="url-copy icon-copy copy-text" aria-label="Copy URL" (click)="copyToClipboard(apiCallURL)"></button>

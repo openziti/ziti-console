@@ -1,6 +1,7 @@
 import {Component} from '@angular/core';
 import {cloneDeep, isEqual} from 'lodash';
 import {SimpleServiceComponent} from './simple-service.component';
+import {CreationSummaryDialogV2Component} from '../../../creation-summary-dialog/creation-summary-dialog-v2.component';
 import {FormSummaryRow} from '../../form-shell/form-summary.component';
 import {YES_NO_SEGMENTS} from '../../form-shell/form-segmented.component';
 import {RoleAttributeTokens} from '../../form-shell/role-attribute-tokens';
@@ -14,6 +15,8 @@ import {TokenMemo} from '../../form-shell/token-memo';
     standalone: false
 })
 export class SimpleServiceV2Component extends SimpleServiceComponent {
+  // Beta form uses the reskinned creation-summary dialog.
+  protected override summaryDialogComponent = CreationSummaryDialogV2Component;
   readonly yesNo = YES_NO_SEGMENTS;
 
   readonly serviceTokens = new RoleAttributeTokens(() => this.serviceApiData?.roleAttributes, () => this.serviceRoleAttributes, (roles) => (this.serviceApiData.roleAttributes = roles));

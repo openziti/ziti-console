@@ -1,12 +1,24 @@
 @use '../form-shell/form-shell';
 @use '../form-shell/form-controls';
 
-.enroll-expiry {
-  font-size: 0.75rem;
-  color: var(--groupText);
+// Enrollment expiry shown as a pill badge in the section header (top-right of the panel).
+.enroll-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.1875rem 0.5rem;
+  border-radius: 999px;
+  font-size: 0.6875rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  white-space: nowrap;
+  color: var(--subText);
+  background: color-mix(in srgb, var(--subText) 12%, var(--navigation));
+  border: 1px solid color-mix(in srgb, var(--subText) 28%, transparent);
 
-  &.expired-text {
+  &.expired {
     color: var(--red);
+    background: color-mix(in srgb, var(--red) 10%, var(--navigation));
+    border-color: color-mix(in srgb, var(--red) 40%, transparent);
   }
 }
 
@@ -28,7 +40,7 @@
   transition: border-color 0.12s ease, background 0.12s ease;
 
   &:hover:not(.disabled) { border-color: color-mix(in srgb, var(--primaryColor) 45%, var(--inputBorder)); }
-  &:focus-visible { outline: 0.125rem solid var(--primaryColor); outline-offset: 0.125rem; }
+  &:focus-visible { outline: 0.125rem solid var(--zac-focus); outline-offset: 0.125rem; }
   &.on {
     border-color: var(--primaryColor);
     background: color-mix(in srgb, var(--primaryColor) 8%, var(--navigation));
@@ -74,5 +86,5 @@
   cursor: pointer;
 
   &:hover:not(:disabled) { background: color-mix(in srgb, var(--primaryColor) 8%, var(--navigation)); }
-  &:focus-visible { outline: 0.125rem solid var(--primaryColor); outline-offset: 0.125rem; }
+  &:focus-visible { outline: 0.125rem solid var(--zac-focus); outline-offset: 0.125rem; }
 }

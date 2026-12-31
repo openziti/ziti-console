@@ -6,6 +6,7 @@ import {FormSegment} from '../form-shell/form-segmented.component';
 import {TokenMemo} from '../form-shell/token-memo';
 import {AssociatedPager} from '../form-shell/associated-pager';
 import {attributeFetcher} from '../form-shell/attribute-associated-fetcher';
+import {presentIdentity} from '../form-shell/associated-present';
 import {FormSummaryRow} from '../form-shell/form-summary.component';
 
 // Beta redesign of the edge router policy form; logic is inherited, only the view differs.
@@ -44,6 +45,11 @@ export class EdgeRouterPolicyFormV2Component extends EdgeRouterPolicyFormCompone
     this.edgeRoutersPager.reset();
     this.identitiesPager.reset();
   }
+
+  readonly presentIdentity = presentIdentity;
+
+  openEdgeRouter = (r: any) => this.router?.navigate(['/routers/' + r?.id]);
+  openIdentity = (i: any) => this.router?.navigate(['/identities/' + i?.id]);
 
   // The selected attribute lists are filled asynchronously after load; until then fall back to the saved roles.
   private attributesReady = false;

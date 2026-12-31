@@ -313,11 +313,16 @@ export class TokenComboComponent implements ControlValueAccessor, OnChanges, OnD
     }
   }
 
-  onBlur(): void {
+  onBlur(event?: FocusEvent): void {
     this.focused = false;
     this.onTouched();
     if (this.allowCustom && this.query.trim()) {
       this.commitCustom();
+    }
+    // Close on Tab-out, but not when focus stays on an inner control that refocuses the input.
+    const next = event?.relatedTarget as Node | null;
+    if (!next || !this.root?.nativeElement.contains(next)) {
+      this.closePanel();
     }
   }
 

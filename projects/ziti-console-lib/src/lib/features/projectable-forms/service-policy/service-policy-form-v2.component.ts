@@ -4,6 +4,8 @@ import {ServicePolicyFormComponent} from './service-policy-form.component';
 import {FormSegment} from '../form-shell/form-segmented.component';
 import {TokenMemo} from '../form-shell/token-memo';
 import {AssociatedPager} from '../form-shell/associated-pager';
+import {PresentedItem} from '../form-shell/form-associated-group.component';
+import {presentIdentity, presentPostureCheck} from '../form-shell/associated-present';
 import {FormSummaryRow} from '../form-shell/form-summary.component';
 import {isEqual} from 'lodash';
 
@@ -39,6 +41,13 @@ export class ServicePolicyFormV2Component extends ServicePolicyFormComponent {
     this.identitiesPager.reset();
     this.postureChecksPager.reset();
   }
+
+  readonly presentIdentity = presentIdentity;
+  readonly presentPostureCheck = presentPostureCheck;
+
+  openService = (s: any) => this.router?.navigate(['/services/advanced/' + s?.id]);
+  openIdentity = (i: any) => this.router?.navigate(['/identities/' + i?.id]);
+  openPostureCheck = (p: any) => this.router?.navigate(['/posture-checks/' + p?.id]);
 
   override onServiceAttributesChanged(): void {
     this.servicesPager.reset();

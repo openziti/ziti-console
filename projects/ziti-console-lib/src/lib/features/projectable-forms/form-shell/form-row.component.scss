@@ -9,6 +9,17 @@
   gap: 0.375rem;
 }
 
+// Inline: label on the left, control pushed to the right, to use the horizontal space.
+.frow.frow-inline {
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+
+  .frow-label-row { flex: 0 1 auto; }
+  .frow-spacer { display: none; }
+}
+
 .frow-label-row {
   display: flex;
   align-items: center;
@@ -18,8 +29,8 @@
     flex: 0 1 auto;
     width: auto;
     margin: 0;
-    font-size: 0.8125rem;
-    font-weight: 600;
+    font-size: 0.875rem;
+    font-weight: 700;
     text-transform: none;
     letter-spacing: 0;
     color: var(--tableText);

@@ -406,7 +406,7 @@ export class IdentityFormComponent extends ProjectableForm implements OnInit, On
 
   readonly customAccessTotal = PERMISSION_RESOURCES.length;
 
-  chooseAccess(level: 'admin' | 'readonly' | 'custom') {
+  chooseAccess(level: 'none' | 'admin' | 'readonly' | 'custom') {
     if (this.useStrictReadonlyForm) {
       return;
     }
@@ -414,6 +414,7 @@ export class IdentityFormComponent extends ProjectableForm implements OnInit, On
       this.openCustomAccess();
       return;
     }
+    // 'none' and any non-admin choice both clear the admin flag and any permissions.
     this.formData.isAdmin = level === 'admin';
     this.setPermissions(level === 'readonly' ? ['admin_readonly'] : []);
   }
